@@ -130,31 +130,27 @@ class HomeController extends Controller
         $fullMessage = implode("\n", $details);
 
         // Kandidat nama kolom -> nilai. Hanya kolom yang ada di tabel yang disimpan.
-        $candidates = [
-            'name'         => $data['name'],
-            'client_name'  => $data['name'],
-            'full_name'    => $data['name'],
-            'phone'        => $data['phone'],
-            'whatsapp'     => $data['phone'],
-            'phone_number' => $data['phone'],
-            'email'        => $data['email'] ?? null,
-            'event_date'   => $eventDate,
-            'wedding_date' => $eventDate,
-            'date'         => $eventDate,
-            'guest_count'  => $data['guest_count'] ?? null,
-            'guests'       => $data['guest_count'] ?? null,
-            'pax'          => $data['guest_count'] ?? null,
-            'package_id'   => $data['package_id'] ?? null,
-            'message'      => $fullMessage,
-            'notes'        => $fullMessage,
-            'note'         => $fullMessage,
+      $candidates = [
+            'couple_name'     => $data['name'],
+            'name'            => $data['name'],
+            'whatsapp'        => $data['phone'],
+            'phone'           => $data['phone'],
+            'email'           => $data['email'] ?? null,
+            'preferred_date'  => $eventDate,
+            'event_date'      => $eventDate,
+            'guest_count'     => $data['guest_count'] ?? null,
+            'package_id'      => $data['package_id'] ?? null,
+            'message'         => $fullMessage,
+            'status'          => 'soft_hold',
+            'hold_expires_at' => now()->addDays(3),
+            'ip_address'      => $request->ip(),
         ];
 
         $payload = array_intersect_key($candidates, array_flip($columns));
 
         $inquiry = new Inquiry;
         $inquiry->forceFill($payload)->save();
-
+        
         return redirect()
             ->to(url('/'))
             ->withFragment('kalender')
