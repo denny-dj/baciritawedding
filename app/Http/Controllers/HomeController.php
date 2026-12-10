@@ -7,127 +7,391 @@ use App\Models\Package;
 use App\Models\Portfolio;
 use App\Models\Review;
 use App\Models\Schedule;
-use Illuminate\Http\JsonResponse;
+use App\Models\SiteSetting;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
+    /** Cache daftar kolom per tabel selama satu request. */
+    private array $columnCache = [];
+
+    /** Kemungkinan nama kolom tanggal pada tabel schedules. */
+    private const SCHEDULE_DATE_COLUMNS = ['date', 'event_date', 'schedule_date', 'tanggal'];
+
+    /** Urutan prioritas status bila satu tanggal punya lebih dari satu baris jadwal. */
+    private const STATUS_RANK = ['available' => 0, 'limited' => 1, 'booked' => 2];
+
     public function index(): View
     {
-        $packages = Package::active()
-            ->orderBy('sort_order')
-            ->orderBy('price_start')
-            ->get();
+        // ---- Variabel lama (tetap dipertahankan) ----
+        $packages   = $this->ordered($this->visible(Package::query(), (new Package)->getTable()), (new Package)->getTable())->get();
+        $portfolios = $this->ordered($this->visible(Portfolio::query(), (new Portfolio)->getTable()), (new Portfolio)->getTable())->get();
+        $schedules  = Schedule::query()->get();
+        $reviews    = $this->ordered($this->visible(Review::query(), (new Review)->getTable()), (new Review)->getTable())->get();
 
-        $portfolios = Portfolio::published()
-            ->orderBy('sort_order')
-            ->orderByDesc('event_date')
-            ->get();
+        // ---- Variabel baru ----
+        $setting = SiteSetting::first();
 
-        $reviews = Review::published()
-            ->with('package:id,name')
-            ->orderBy('sort_order')
-            ->latest('posted_at')
-            ->get();
-
-        // Background Hero: sampul portofolio "featured" terbaru, fallback ke file statis
-        $heroImage = Portfolio::published()->where('is_featured', true)->latest('updated_at')->first()?->cover_url
-            ?? asset('images/hero.jpg');
-
-        // Data kalender: HANYA tanggal + status. internal_note tidak pernah dikirim ke browser.
-        $schedules = Schedule::published()
-            ->whereBetween('event_date', [
-                now()->startOfMonth()->toDateString(),
-                now()->addMonths(config('wedding.calendar_months_ahead'))->endOfMonth()->toDateString(),
-            ])
-            ->get(['event_date', 'status'])
-            ->mapWithKeys(fn (Schedule $s) => [$s->event_date->format('Y-m-d') => $s->status]);
-
-        // Payload ringkas untuk Alpine.js
-        $portfolioData = $portfolios->map(fn (Portfolio $p) => [
-            'id'       => $p->id,
-            'couple'   => $p->couple_name,
-            'category' => $p->category,
-            'label'    => $p->category_label,
-            'date'     => $p->event_date?->translatedFormat('d F Y'),
-            'venue'    => $p->venue,
-            'concept'  => $p->concept,
-            'cover'    => $p->cover_url,
-            'gallery'  => array_values(array_filter(array_merge([$p->cover_url], $p->gallery_urls))),
+        // Data turunan yang sudah dinormalisasi agar Blade & JavaScript tetap bersih
+        $portfolioItems      = $this->mapPortfolios($portfolios);
+        $portfolioCategories = $portfolioItems->pluck('category')->filter()->unique()->values();
+        $scheduleMap         = $this->mapSchedules($schedules);
+        $reviewItems         = $this->mapReviews($reviews);
+        $packageOptions      = $packages->map(fn (Package $p) => [
+            'id'   => $p->getKey(),
+            'name' => (string) $this->pick($p, ['name', 'title', 'package_name'], 'Paket #' . $p->getKey()),
         ])->values();
 
-        $packageOptions = $packages->map(fn (Package $p) => [
-            'id'    => $p->id,
-            'name'  => $p->name,
-            'price' => $p->formatted_price,
-        ])->values();
-
-        return view('welcome', [
-            'packages'       => $packages,
-            'portfolios'     => $portfolios,
-            'reviews'        => $reviews,
-            'heroImage'      => $heroImage,
-            'categories'     => Portfolio::CATEGORIES,
-            'portfolioData'  => $portfolioData,
-            'packageOptions' => $packageOptions,
-            'calendar'       => [
-                'schedules'           => $schedules,
-                'monthsAhead'         => config('wedding.calendar_months_ahead'),
-                'emptyIsAvailable'    => config('wedding.empty_date_is_available'),
-                'whatsapp'            => config('wedding.whatsapp'),
-                'brand'               => config('wedding.brand_name'),
-                'holdHours'           => config('wedding.soft_hold_hours'),
-            ],
-        ]);
+        return view('welcome', compact(
+            'packages',
+            'portfolios',
+            'schedules',
+            'reviews',
+            'setting',
+            'portfolioItems',
+            'portfolioCategories',
+            'scheduleMap',
+            'reviewItems',
+            'packageOptions',
+        ));
     }
 
     /**
-     * Soft-hold tanggal dari kalender publik / form reservasi (dipanggil via fetch Alpine.js).
+     * Simpan Soft-Hold tanggal ke tabel inquiries.
+     * Hanya mengisi kolom yang memang ada di tabel inquiries (struktur lama tidak diubah).
      */
-    public function storeInquiry(Request $request): JsonResponse
+    public function storeInquiry(Request $request): RedirectResponse
     {
         // Honeypot anti-spam: field "website" harus kosong
         if (filled($request->input('website'))) {
-            return response()->json(['message' => 'Terima kasih!'], 200);
+            return redirect()->to(url('/'))->withFragment('kalender');
         }
 
-        $data = $request->validate([
-            'couple_name'    => ['required', 'string', 'max:120'],
-            'whatsapp'       => ['required', 'string', 'regex:/^(\+?62|0)8[0-9]{7,12}$/'],
-            'preferred_date' => ['required', 'date', 'after_or_equal:today'],
-            'package_id'     => ['nullable', 'integer', 'exists:packages,id'],
-            'message'        => ['nullable', 'string', 'max:1000'],
+        $packageModel = new Package;
+
+        $validator = Validator::make($request->all(), [
+            'name'        => ['required', 'string', 'max:120'],
+            'phone'       => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s().]{8,30}$/'],
+            'email'       => ['nullable', 'email', 'max:150'],
+            'event_date'  => ['required', 'date', 'after_or_equal:today'],
+            'guest_count' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'package_id'  => ['nullable', 'integer', 'exists:' . $packageModel->getTable() . ',' . $packageModel->getKeyName()],
+            'message'     => ['nullable', 'string', 'max:2000'],
         ], [
-            'whatsapp.regex'                => 'Format WhatsApp tidak valid. Contoh: 081234567890',
-            'preferred_date.after_or_equal' => 'Tanggal tidak boleh di masa lalu.',
+            'name.required'             => 'Nama lengkap wajib diisi.',
+            'phone.required'            => 'Nomor WhatsApp wajib diisi.',
+            'phone.regex'               => 'Format nomor WhatsApp tidak valid.',
+            'email.email'               => 'Format email tidak valid.',
+            'event_date.required'       => 'Silakan pilih tanggal pada kalender terlebih dahulu.',
+            'event_date.after_or_equal' => 'Tanggal yang dipilih sudah lewat.',
+            'guest_count.integer'       => 'Jumlah tamu harus berupa angka.',
+            'package_id.exists'         => 'Paket yang dipilih tidak ditemukan.',
         ]);
 
-        $schedule = Schedule::whereDate('event_date', $data['preferred_date'])->first();
-
-        if ($schedule && ! $schedule->isBookable()) {
-            return response()->json([
-                'message' => 'Maaf, tanggal ini sudah penuh. Silakan pilih tanggal lain atau hubungi kami via WhatsApp.',
-            ], 422);
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput()->withFragment('kalender');
         }
 
-        if (! $schedule && ! config('wedding.empty_date_is_available')) {
-            return response()->json([
-                'message' => 'Tanggal ini belum dibuka untuk reservasi. Silakan hubungi kami via WhatsApp.',
-            ], 422);
+        $data = $validator->validated();
+        $eventDate = Carbon::parse($data['event_date'])->toDateString();
+
+        if ($this->isDateBooked($eventDate)) {
+            return back()
+                ->withErrors(['event_date' => 'Maaf, tanggal tersebut sudah terbooking. Silakan pilih tanggal lain.'])
+                ->withInput()
+                ->withFragment('kalender');
         }
 
-        $inquiry = Inquiry::create([
-            ...$data,
-            'status'          => 'soft_hold',
-            'hold_expires_at' => now()->addHours(config('wedding.soft_hold_hours')),
-            'ip_address'      => $request->ip(),
+        $packageName = null;
+        if (! empty($data['package_id'])) {
+            $package = Package::find($data['package_id']);
+            $packageName = $package ? $this->pick($package, ['name', 'title', 'package_name']) : null;
+        }
+
+        $columns = $this->columns((new Inquiry)->getTable());
+
+        // Pesan gabungan: detail yang tidak punya kolom sendiri tetap tercatat
+        $details = array_filter([
+            'Soft-Hold tanggal: ' . Carbon::parse($eventDate)->locale('id')->translatedFormat('l, d F Y'),
+            ! in_array('email', $columns, true) && ! empty($data['email']) ? 'Email: ' . $data['email'] : null,
+            ! array_intersect(['guest_count', 'guests', 'pax'], $columns) && ! empty($data['guest_count']) ? 'Perkiraan tamu: ' . $data['guest_count'] : null,
+            ! in_array('package_id', $columns, true) && $packageName ? 'Paket diminati: ' . $packageName : null,
+            ! empty($data['message']) ? 'Pesan: ' . $data['message'] : null,
         ]);
+        $fullMessage = implode("\n", $details);
 
-        return response()->json([
-            'message'    => 'Tanggal berhasil di-hold sementara! Tim kami akan menghubungi Anda via WhatsApp.',
-            'hold_until' => $inquiry->hold_expires_at->translatedFormat('l, d F Y H:i'),
-        ], 201);
+        // Kandidat nama kolom -> nilai. Hanya kolom yang ada di tabel yang disimpan.
+        $candidates = [
+            'name'         => $data['name'],
+            'client_name'  => $data['name'],
+            'full_name'    => $data['name'],
+            'phone'        => $data['phone'],
+            'whatsapp'     => $data['phone'],
+            'phone_number' => $data['phone'],
+            'email'        => $data['email'] ?? null,
+            'event_date'   => $eventDate,
+            'wedding_date' => $eventDate,
+            'date'         => $eventDate,
+            'guest_count'  => $data['guest_count'] ?? null,
+            'guests'       => $data['guest_count'] ?? null,
+            'pax'          => $data['guest_count'] ?? null,
+            'package_id'   => $data['package_id'] ?? null,
+            'message'      => $fullMessage,
+            'notes'        => $fullMessage,
+            'note'         => $fullMessage,
+        ];
+
+        $payload = array_intersect_key($candidates, array_flip($columns));
+
+        $inquiry = new Inquiry;
+        $inquiry->forceFill($payload)->save();
+
+        return redirect()
+            ->to(url('/'))
+            ->withFragment('kalender')
+            ->with('success', 'Terima kasih, ' . $data['name'] . '! Permintaan Soft-Hold untuk tanggal pilihan Anda sudah kami terima. Tim Bacirita akan segera menghubungi Anda untuk konfirmasi.');
+    }
+
+    /* =====================================================================
+     |  Mapping data untuk tampilan
+     * ===================================================================== */
+
+    private function mapPortfolios(Collection $portfolios): Collection
+    {
+        return $portfolios->values()->map(function (Portfolio $p, int $index) {
+            $gallery = $this->pick($p, ['gallery_images', 'gallery', 'images']);
+
+            if (is_string($gallery)) {
+                $decoded = json_decode($gallery, true);
+                $gallery = is_array($decoded) ? $decoded : [$gallery];
+            }
+
+            $gallery = collect($gallery ?? [])
+                ->flatten()
+                ->filter(fn ($g) => is_string($g) && $g !== '')
+                ->map(fn (string $g) => $this->mediaUrl($g))
+                ->values()
+                ->all();
+
+            $description = $this->plainText($this->pick($p, ['description', 'story', 'content', 'body']));
+            $date = $this->pick($p, ['event_date', 'wedding_date', 'date']);
+
+            return [
+                'index'       => $index,
+                'title'       => (string) $this->pick($p, ['title', 'name', 'couple_name'], 'Tanpa Judul'),
+                'category'    => trim((string) $this->pick($p, ['category', 'type', 'theme'], 'Lainnya')),
+                'cover'       => $this->mediaUrl($this->pick($p, ['cover_image', 'cover', 'image', 'thumbnail', 'photo'])),
+                'gallery'     => $gallery,
+                'description' => $description,
+                'excerpt'     => Str::limit($description, 220),
+                'location'    => $this->pick($p, ['location', 'venue', 'city']),
+                'date'        => $this->formatDate($date),
+            ];
+        });
+    }
+
+    /**
+     * Hasil: ['2026-12-12' => 'booked', '2026-12-19' => 'limited', ...]
+     */
+    private function mapSchedules(Collection $schedules): array
+    {
+        $map = [];
+
+        foreach ($schedules as $schedule) {
+            $rawDate = $this->pick($schedule, self::SCHEDULE_DATE_COLUMNS);
+
+            if (! $rawDate) {
+                continue;
+            }
+
+            try {
+                $key = Carbon::parse($rawDate)->toDateString();
+            } catch (\Throwable) {
+                continue;
+            }
+
+            $status = $this->normalizeStatus($this->pick($schedule, ['status', 'availability'], 'available'));
+
+            if (! isset($map[$key]) || self::STATUS_RANK[$status] > self::STATUS_RANK[$map[$key]]) {
+                $map[$key] = $status;
+            }
+        }
+
+        ksort($map);
+
+        return $map;
+    }
+
+    private function mapReviews(Collection $reviews): Collection
+    {
+        return $reviews->values()->map(function (Review $r) {
+            $platformRaw = Str::lower((string) $this->pick($r, ['platform', 'source', 'channel'], ''));
+            $isInstagram = Str::contains($platformRaw, ['instagram', 'ig']);
+            $content = $this->plainText($this->pick($r, ['content', 'review', 'comment', 'body', 'message', 'testimonial']));
+            $rating = $this->pick($r, ['rating', 'stars']);
+
+            return [
+                'name'           => (string) $this->pick($r, ['client_name', 'name', 'reviewer_name', 'couple_name'], 'Klien Bacirita'),
+                'group'          => $isInstagram ? 'instagram' : 'directory',
+                'platform_label' => $this->platformLabel($platformRaw),
+                'content'        => $content,
+                'excerpt'        => Str::limit($content, 240),
+                'image'          => $this->mediaUrl($this->pick($r, ['screenshot', 'image', 'photo', 'screenshot_image', 'thumbnail'])),
+                'url'            => $this->pick($r, ['source_url', 'url', 'link']),
+                'rating'         => $rating !== null ? max(0, min(5, (int) round((float) $rating))) : null,
+                'date'           => $this->formatDate($this->pick($r, ['review_date', 'date', 'created_at'])),
+            ];
+        });
+    }
+
+    /* =====================================================================
+     |  Helper
+     * ===================================================================== */
+
+    /**
+     * Ambil nilai atribut pertama yang terisi dari daftar kemungkinan nama kolom.
+     * Aman walau Model::shouldBeStrict() aktif (tidak mengakses atribut yang tidak ada).
+     */
+    private function pick(Model $model, array $keys, mixed $default = null): mixed
+    {
+        $attributes = $model->getAttributes();
+
+        foreach ($keys as $key) {
+            if (array_key_exists($key, $attributes) && filled($attributes[$key])) {
+                return $attributes[$key];
+            }
+        }
+
+        return $default;
+    }
+
+    private function columns(string $table): array
+    {
+        return $this->columnCache[$table] ??= Schema::getColumnListing($table);
+    }
+
+    /** Tampilkan hanya data yang dipublikasikan, bila tabel punya kolom penanda. */
+    private function visible(Builder $query, string $table): Builder
+    {
+        foreach (['is_published', 'is_active', 'is_visible'] as $column) {
+            if (in_array($column, $this->columns($table), true)) {
+                $query->where($column, true);
+            }
+        }
+
+        return $query;
+    }
+
+    /** Urutkan berdasarkan kolom urutan manual bila ada, lalu data terbaru. */
+    private function ordered(Builder $query, string $table): Builder
+    {
+        foreach (['sort_order', 'order', 'position'] as $column) {
+            if (in_array($column, $this->columns($table), true)) {
+                $query->orderBy($column);
+                break;
+            }
+        }
+
+        if (in_array('created_at', $this->columns($table), true)) {
+            $query->latest();
+        }
+
+        return $query;
+    }
+
+    private function isDateBooked(string $date): bool
+    {
+        $table = (new Schedule)->getTable();
+        $dateColumn = collect(self::SCHEDULE_DATE_COLUMNS)
+            ->first(fn ($c) => in_array($c, $this->columns($table), true));
+
+        if (! $dateColumn) {
+            return false;
+        }
+
+        return Schedule::query()
+            ->whereDate($dateColumn, $date)
+            ->get()
+            ->contains(fn (Schedule $s) => $this->normalizeStatus($this->pick($s, ['status', 'availability'], 'available')) === 'booked');
+    }
+
+    private function normalizeStatus(mixed $status): string
+    {
+        $status = Str::lower(trim((string) $status));
+
+        return match (true) {
+            in_array($status, ['booked', 'penuh', 'full', 'terbooking', 'unavailable', 'closed'], true) => 'booked',
+            in_array($status, ['limited', 'terbatas', 'partial', 'hold', 'soft_hold', 'soft-hold', 'pending'], true) => 'limited',
+            default => 'available',
+        };
+    }
+
+    private function platformLabel(string $platformRaw): string
+    {
+        return match (true) {
+            Str::contains($platformRaw, 'story') && Str::contains($platformRaw, ['instagram', 'ig']) => 'Instagram Story',
+            Str::contains($platformRaw, 'feed') && Str::contains($platformRaw, ['instagram', 'ig']) => 'Instagram Feed',
+            Str::contains($platformRaw, ['instagram', 'ig']) => 'Instagram',
+            Str::contains($platformRaw, 'bridestory') => 'Bridestory',
+            Str::contains($platformRaw, 'google') => 'Google Review',
+            $platformRaw !== '' => Str::title($platformRaw),
+            default => 'Ulasan Klien',
+        };
+    }
+
+    /** Path FileUpload Filament (disk public) -> URL publik. URL penuh dibiarkan apa adanya. */
+    private function mediaUrl(mixed $path): ?string
+    {
+        if (! is_string($path) || trim($path) === '') {
+            return null;
+        }
+
+        if (Str::startsWith($path, ['http://', 'https://', '//', 'data:'])) {
+            return $path;
+        }
+
+        $path = ltrim($path, '/');
+
+        if (Str::startsWith($path, 'storage/')) {
+            return asset($path);
+        }
+
+        return asset('storage/' . $path);
+    }
+
+    /** HTML dari RichEditor -> teks biasa dengan baris baru antar paragraf. */
+    private function plainText(mixed $html): string
+    {
+        if (! is_string($html) || $html === '') {
+            return '';
+        }
+
+        $text = preg_replace(['/<br\s*\/?>/i', '/<\/(p|div|li|h[1-6])>/i'], "\n", $html);
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace("/\n{3,}/", "\n\n", $text);
+
+        return trim($text);
+    }
+
+    private function formatDate(mixed $date): ?string
+    {
+        if (blank($date)) {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($date)->locale('id')->translatedFormat('d F Y');
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }
