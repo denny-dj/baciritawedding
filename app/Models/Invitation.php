@@ -14,11 +14,49 @@ class Invitation extends Model
 {
     use HasFactory;
 
-    /** Pilihan tema undangan. */
+    /** Pilihan tema undangan (minimal 5 tema). */
     public const THEMES = [
-        'classic-islamic' => 'Classic Islamic (Hijau & Emas)',
         'monochrome-editorial' => 'Monochrome Editorial (Hitam & Putih)',
+        'classic-islamic' => 'Classic Islamic (Hijau & Emas)',
         'pure-ivory' => 'Pure Ivory Minimalist (Gading & Taupe)',
+        'sage-botanical' => 'Sage Botanical (Hijau Sage & Krem)',
+        'royal-gold' => 'Royal Gold (Navy & Emas)',
+    ];
+
+    /** Warna bawaan tiap tema (hex) — dipakai sebagai nilai awal kustomisasi di CMS. */
+    public const THEME_COLORS = [
+        'monochrome-editorial' => ['bg' => '#FAFAF8', 'accent' => '#111111', 'text' => '#111111'],
+        'classic-islamic' => ['bg' => '#F7F4EC', 'accent' => '#B08D48', 'text' => '#14362C'],
+        'pure-ivory' => ['bg' => '#FBF8F1', 'accent' => '#A08A6C', 'text' => '#3A342E'],
+        'sage-botanical' => ['bg' => '#F3F5EE', 'accent' => '#6F8A69', 'text' => '#2F3D2C'],
+        'royal-gold' => ['bg' => '#0F1B33', 'accent' => '#C9A24B', 'text' => '#F4ECD8'],
+    ];
+
+    /** Pasangan font: key => [label, font judul (serif), font teks (sans), query Google Fonts]. */
+    public const FONT_PAIRS = [
+        'bodoni-jost' => ['label' => 'Bodoni Moda + Jost (Editorial)', 'display' => '"Bodoni Moda", serif', 'sans' => 'Jost, ui-sans-serif, system-ui, sans-serif', 'google' => 'family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Jost:wght@300;400;500;600'],
+        'cormorant-montserrat' => ['label' => 'Cormorant Garamond + Montserrat (Klasik Lembut)', 'display' => '"Cormorant Garamond", serif', 'sans' => 'Montserrat, ui-sans-serif, system-ui, sans-serif', 'google' => 'family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600'],
+        'playfair-lato' => ['label' => 'Playfair Display + Lato (Elegan)', 'display' => '"Playfair Display", serif', 'sans' => 'Lato, ui-sans-serif, system-ui, sans-serif', 'google' => 'family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700'],
+        'cinzel-nunito' => ['label' => 'Cinzel + Nunito Sans (Royal)', 'display' => 'Cinzel, serif', 'sans' => '"Nunito Sans", ui-sans-serif, system-ui, sans-serif', 'google' => 'family=Cinzel:wght@400;500;600;700&family=Nunito+Sans:wght@300;400;600'],
+        'dmserif-dmsans' => ['label' => 'DM Serif Display + DM Sans (Modern)', 'display' => '"DM Serif Display", serif', 'sans' => '"DM Sans", ui-sans-serif, system-ui, sans-serif', 'google' => 'family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600'],
+    ];
+
+    /** Font bawaan per tema (jika admin memilih "Ikuti tema"). */
+    public const THEME_FONTS = [
+        'monochrome-editorial' => 'bodoni-jost',
+        'classic-islamic' => 'bodoni-jost',
+        'pure-ivory' => 'bodoni-jost',
+        'sage-botanical' => 'cormorant-montserrat',
+        'royal-gold' => 'cinzel-nunito',
+    ];
+
+    /** Section yang bisa ditampilkan/disembunyikan dari CMS (key custom_settings => label). */
+    public const TOGGLEABLE_SECTIONS = [
+        'show_countdown' => 'Hitung Mundur (Countdown)',
+        'show_quote' => 'Kutipan Doa / Ayat',
+        'show_gallery' => 'Galeri Foto',
+        'show_gift' => 'Amplop Digital',
+        'show_rsvp' => 'RSVP & Doa Restu',
     ];
 
     /** Zona waktu Indonesia => label singkat. */
@@ -52,6 +90,7 @@ class Invitation extends Model
         'resepsi_date', 'resepsi_time', 'resepsi_venue', 'resepsi_address', 'resepsi_maps_url',
         'cover_image', 'gallery_images', 'audio_file',
         'bank_accounts',
+        'custom_settings',
         'is_active',
     ];
 
@@ -70,6 +109,7 @@ class Invitation extends Model
             'resepsi_date' => 'date',
             'gallery_images' => 'array',
             'bank_accounts' => 'array',
+            'custom_settings' => 'array',
             'is_active' => 'boolean',
         ];
     }
@@ -287,6 +327,95 @@ class Invitation extends Model
             ->filter()
             ->values()
             ->all());
+    }
+
+    // ------------------------------------------------------------------
+    // Kustomisasi tampilan (Fitur 3) — kolom JSON custom_settings
+    // ------------------------------------------------------------------
+
+    public function customSetting(string $key, mixed $default = null): mixed
+    {
+        $value = data_get($this->custom_settings ?? [], $key);
+
+        return ($value === null || $value === '') ? $default : $value;
+    }
+
+    /** Section tampil? Default: tampil (undangan lama tanpa custom_settings tidak berubah). */
+    public function sectionVisible(string $key): bool
+    {
+        return filter_var($this->customSetting($key, true), FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /** Key pasangan font yang dipakai (pilihan admin atau bawaan tema). */
+    public function fontPairKey(): string
+    {
+        $key = $this->customSetting('font_pair');
+
+        if (is_string($key) && array_key_exists($key, self::FONT_PAIRS)) {
+            return $key;
+        }
+
+        return self::THEME_FONTS[$this->theme] ?? 'bodoni-jost';
+    }
+
+    /**
+     * CSS variables override dari warna pilihan admin.
+     * Mengembalikan string seperti "--c-bg: 250 250 248; --c-accent: 17 17 17;" (kosong jika tidak ada kustomisasi).
+     */
+    public function customCssVariables(): string
+    {
+        $vars = [];
+
+        if ($bg = self::hexToRgb($this->customSetting('bg_color'))) {
+            $vars['--c-bg'] = $bg;
+            $vars['--c-surface'] = self::mixRgb($bg, '255 255 255', 0.55);
+            $vars['--c-line'] = self::mixRgb($bg, '127 127 127', 0.18);
+        }
+
+        if ($accent = self::hexToRgb($this->customSetting('accent_color'))) {
+            $vars['--c-accent'] = $accent;
+            $vars['--c-accent-ink'] = self::isLight($accent) ? '17 17 17' : '255 255 255';
+            $vars['--c-cover-btn'] = $accent;
+            $vars['--c-cover-btn-ink'] = $vars['--c-accent-ink'];
+            $vars['--c-cover-accent'] = self::mixRgb($accent, '255 255 255', 0.35);
+        }
+
+        if ($ink = self::hexToRgb($this->customSetting('text_color'))) {
+            $vars['--c-ink'] = $ink;
+            $vars['--c-muted'] = self::mixRgb($ink, $vars['--c-bg'] ?? '255 255 255', 0.45);
+        }
+
+        return collect($vars)->map(fn ($v, $k) => "{$k}: {$v};")->implode(' ');
+    }
+
+    /** "#B08D48" / "#abc" => "176 141 72" (null jika tidak valid). */
+    public static function hexToRgb(mixed $hex): ?string
+    {
+        if (! is_string($hex) || ! preg_match('/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i', trim($hex), $m)) {
+            return null;
+        }
+
+        $h = $m[1];
+        if (strlen($h) === 3) {
+            $h = $h[0] . $h[0] . $h[1] . $h[1] . $h[2] . $h[2];
+        }
+
+        return implode(' ', array_map('hexdec', str_split($h, 2)));
+    }
+
+    protected static function mixRgb(string $a, string $b, float $weightB): string
+    {
+        $a = array_map('intval', explode(' ', $a));
+        $b = array_map('intval', explode(' ', $b));
+
+        return implode(' ', array_map(fn ($x, $y) => (int) round($x * (1 - $weightB) + $y * $weightB), $a, $b));
+    }
+
+    protected static function isLight(string $rgb): bool
+    {
+        [$r, $g, $b] = array_map('intval', explode(' ', $rgb));
+
+        return (0.299 * $r + 0.587 * $g + 0.114 * $b) > 160;
     }
 
     // ------------------------------------------------------------------

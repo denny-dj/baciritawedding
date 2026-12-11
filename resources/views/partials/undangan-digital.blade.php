@@ -39,6 +39,14 @@
             'name' => 'Pure Ivory Minimalist',
             'tagline' => 'Gading lembut, bersih & menenangkan.',
         ],
+        'sage-botanical' => [
+            'name' => 'Sage Botanical',
+            'tagline' => 'Hijau sage & krem dengan nuansa dedaunan.',
+        ],
+        'royal-gold' => [
+            'name' => 'Royal Gold',
+            'tagline' => 'Navy pekat berpadu emas, megah & berkelas.',
+        ],
     ];
 
     // Slug demo yang tersedia & aktif (1 query).
@@ -51,6 +59,7 @@
         : [];
 
     $udgFeatures = [
+        'Pilihan 5 tema + kustom warna, font & section',
         'Sampul dengan nama tamu personal',
         'Musik latar & hitung mundur hari H',
         'Detail akad & resepsi + Google Maps',
@@ -81,7 +90,7 @@
 @once
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Jost:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Cinzel:wght@500&display=swap" rel="stylesheet">
 @endonce
 
 <style>
@@ -102,7 +111,7 @@
         overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 24px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     #undangan-digital .udg-themes::-webkit-scrollbar { display: none; }
     @media (min-width: 640px) { #undangan-digital .udg-themes { grid-auto-columns: 46%; } }
-    @media (min-width: 1024px) { #undangan-digital .udg-themes { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; } }
+    @media (min-width: 1024px) { #undangan-digital .udg-themes { grid-auto-columns: calc((100% - 40px) / 3); } }
 
     #undangan-digital .udg-card { scroll-snap-align: center; border: 1px solid var(--udg-line); background: var(--udg-soft); padding: 36px 24px 28px;
         display: flex; flex-direction: column; align-items: center; text-align: center; transition: transform .4s ease, box-shadow .4s ease; }
@@ -145,6 +154,23 @@
     #undangan-digital .udg-ivory .udg-s-amp { color: #a08a6c; }
     #undangan-digital .udg-ivory .udg-s-btn { background: transparent; color: #3a342e; border: 1px solid #a08a6c; }
 
+    /* Tema 4: Sage Botanical */
+    #undangan-digital .udg-sage { background: linear-gradient(180deg, #f3f5ee 0%, #e4eadb 100%); color: #2f3d2c; }
+    #undangan-digital .udg-sage .udg-leaf { position: absolute; width: 120px; height: 120px; border-radius: 0 100% 0 100%; border: 1px solid rgba(111,138,105,.45); pointer-events: none; }
+    #undangan-digital .udg-sage .udg-leaf.l1 { top: 30px; left: -40px; transform: rotate(-20deg); }
+    #undangan-digital .udg-sage .udg-leaf.l2 { bottom: -30px; right: -40px; transform: rotate(160deg); }
+    #undangan-digital .udg-sage .udg-s-names { font-family: 'Cormorant Garamond', 'Bodoni Moda', serif; }
+    #undangan-digital .udg-sage .udg-s-amp, #undangan-digital .udg-sage .udg-s-eyebrow { color: #6f8a69; }
+    #undangan-digital .udg-sage .udg-s-btn { background: #6f8a69; color: #fff; }
+
+    /* Tema 5: Royal Gold */
+    #undangan-digital .udg-royal { background: radial-gradient(120% 80% at 50% 0%, #1b2c52 0%, #0f1b33 60%, #091122 100%); color: #f4ecd8; }
+    #undangan-digital .udg-royal .udg-frame { position: absolute; inset: 40px 12px 14px; border: 1px solid rgba(201,162,75,.6); pointer-events: none; }
+    #undangan-digital .udg-royal .udg-frame::after { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(201,162,75,.25); }
+    #undangan-digital .udg-royal .udg-s-names { font-family: 'Cinzel', 'Bodoni Moda', serif; font-size: 24px; letter-spacing: .04em; }
+    #undangan-digital .udg-royal .udg-s-amp, #undangan-digital .udg-royal .udg-s-eyebrow { color: #c9a24b; }
+    #undangan-digital .udg-royal .udg-s-btn { background: #c9a24b; color: #0f1b33; }
+
     #undangan-digital .udg-card-name { font-family: 'Bodoni Moda', serif; font-size: 26px; margin: 28px 0 0; font-weight: 400; }
     #undangan-digital .udg-card-tag { font-size: 14px; color: var(--udg-muted); margin: 8px 0 0; font-weight: 300; min-height: 42px; }
     #undangan-digital .udg-actions { display: flex; gap: 10px; margin-top: 22px; width: 100%; }
@@ -155,7 +181,7 @@
     #undangan-digital .udg-btn-light { background: transparent; color: var(--udg-ink); }
     #undangan-digital .udg-btn-light:hover { background: var(--udg-ink); color: #fff; }
     #undangan-digital .udg-hint { display: block; margin-top: 4px; font-size: 12px; color: var(--udg-muted); text-align: center; }
-    @media (min-width: 1024px) { #undangan-digital .udg-hint { display: none; } }
+
 
     /* --- Harga --- */
     #undangan-digital .udg-pricing { margin-top: 96px; display: grid; gap: 20px; }
@@ -195,7 +221,7 @@
             <div class="udg-rule"></div>
         </div>
 
-        {{-- 3 Preview Tema --}}
+        {{-- 5 Preview Tema --}}
         <div class="udg-themes" role="list">
             @foreach ($udgThemes as $key => $themeItem)
                 @php
@@ -230,6 +256,35 @@
                                 <div>
                                     <p class="udg-s-eyebrow">Walimatul 'Ursy</p>
                                     <p class="udg-s-names" style="margin-top:8px;">Raka<span class="udg-s-amp">&amp;</span>Nadya</p>
+                                    <p class="udg-s-date">12 . 06 . 2027</p>
+                                </div>
+                                <div>
+                                    <p class="udg-s-guest">Kepada Yth.</p>
+                                    <p class="udg-s-guestname">Nama Tamu</p>
+                                    <span class="udg-s-btn">Buka Undangan</span>
+                                </div>
+                            </div>
+                        @elseif ($key === 'sage-botanical')
+                            <div class="udg-screen udg-sage">
+                                <div class="udg-leaf l1"></div>
+                                <div class="udg-leaf l2"></div>
+                                <p class="udg-s-eyebrow">Bismillah · The Wedding of</p>
+                                <div>
+                                    <p class="udg-s-names">Raka<span class="udg-s-amp">&amp;</span>Nadya</p>
+                                    <p class="udg-s-date" style="color:#6e7c6a;">12 . 06 . 2027</p>
+                                </div>
+                                <div>
+                                    <p class="udg-s-guest">Kepada Yth.</p>
+                                    <p class="udg-s-guestname">Nama Tamu</p>
+                                    <span class="udg-s-btn">Buka Undangan</span>
+                                </div>
+                            </div>
+                        @elseif ($key === 'royal-gold')
+                            <div class="udg-screen udg-royal">
+                                <div class="udg-frame"></div>
+                                <p class="udg-s-eyebrow">Walimatul 'Ursy</p>
+                                <div>
+                                    <p class="udg-s-names">Raka<span class="udg-s-amp">&amp;</span>Nadya</p>
                                     <p class="udg-s-date">12 . 06 . 2027</p>
                                 </div>
                                 <div>

@@ -2,7 +2,8 @@
     Halaman Undangan Digital — Bacirita Wedding
     Route  : /u/{slug}?to=Nama+Tamu
     Stack  : Tailwind CSS CDN + Alpine.js CDN (tanpa @vite)
-    Tema   : monochrome-editorial | classic-islamic | pure-ivory
+    Tema   : monochrome-editorial | classic-islamic | pure-ivory | sage-botanical | royal-gold
+    Kustom : warna, font & section per undangan dari CMS (kolom JSON custom_settings)
 --}}
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -24,9 +25,13 @@
         <meta property="og:image" content="{{ $coverUrl }}">
     @endif
 
+    {{-- Favicon & ikon aplikasi: monogram BW --}}
+    <link rel="icon" type="image/png" href="{{ asset('logo-bw.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('logo-bw.png') }}">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&{{ $fonts['google'] }}&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -44,10 +49,11 @@
                         'cover-btn': 'rgb(var(--c-cover-btn) / <alpha-value>)',
                         'cover-btn-ink': 'rgb(var(--c-cover-btn-ink) / <alpha-value>)',
                         'cover-accent': 'rgb(var(--c-cover-accent) / <alpha-value>)',
+                        hero: 'rgb(var(--c-hero) / <alpha-value>)',
                     },
                     fontFamily: {
-                        display: ['"Bodoni Moda"', 'serif'],
-                        sans: ['Jost', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        display: ['var(--font-display)'],
+                        sans: ['var(--font-sans)'],
                         arabic: ['Amiri', 'serif'],
                     },
                 },
@@ -57,25 +63,41 @@
 
     <style>
         /* ============ Palet tema (format "R G B") ============ */
+        /* --c-hero = latar gelap sampul/hero (tetap gelap meski warna teks dikustomisasi) */
         .theme-classic-islamic {
             --c-bg: 247 244 236; --c-surface: 255 253 247; --c-ink: 20 54 44; --c-muted: 96 112 102;
             --c-accent: 176 141 72; --c-accent-ink: 255 255 255; --c-line: 226 218 198;
             --c-cover-btn: 196 160 88; --c-cover-btn-ink: 255 255 255; --c-cover-accent: 222 194 132;
+            --c-hero: 20 54 44;
         }
         .theme-monochrome-editorial {
             --c-bg: 250 250 248; --c-surface: 255 255 255; --c-ink: 17 17 17; --c-muted: 115 115 115;
             --c-accent: 17 17 17; --c-accent-ink: 255 255 255; --c-line: 224 224 220;
             --c-cover-btn: 255 255 255; --c-cover-btn-ink: 17 17 17; --c-cover-accent: 255 255 255;
+            --c-hero: 17 17 17;
         }
         .theme-pure-ivory {
             --c-bg: 251 248 241; --c-surface: 255 253 248; --c-ink: 58 52 46; --c-muted: 140 130 118;
             --c-accent: 160 138 108; --c-accent-ink: 255 255 255; --c-line: 232 224 210;
             --c-cover-btn: 251 248 241; --c-cover-btn-ink: 58 52 46; --c-cover-accent: 226 210 184;
+            --c-hero: 58 52 46;
+        }
+        .theme-sage-botanical {
+            --c-bg: 243 245 238; --c-surface: 250 251 247; --c-ink: 47 61 44; --c-muted: 110 124 106;
+            --c-accent: 111 138 105; --c-accent-ink: 255 255 255; --c-line: 218 226 210;
+            --c-cover-btn: 236 241 229; --c-cover-btn-ink: 47 61 44; --c-cover-accent: 196 214 186;
+            --c-hero: 38 52 36;
+        }
+        .theme-royal-gold {
+            --c-bg: 15 27 51; --c-surface: 22 37 68; --c-ink: 244 236 216; --c-muted: 176 170 152;
+            --c-accent: 201 162 75; --c-accent-ink: 15 27 51; --c-line: 48 64 96;
+            --c-cover-btn: 201 162 75; --c-cover-btn-ink: 15 27 51; --c-cover-accent: 226 196 122;
+            --c-hero: 9 17 34;
         }
 
         [x-cloak] { display: none !important; }
         html { -webkit-tap-highlight-color: transparent; }
-        body { font-family: 'Jost', ui-sans-serif, system-ui, sans-serif; }
+        body { font-family: var(--font-sans, 'Jost', ui-sans-serif, system-ui, sans-serif); }
 
         /* Monochrome: foto hitam-putih ala majalah */
         .theme-monochrome-editorial .photo { filter: grayscale(1) contrast(1.05); }
@@ -90,6 +112,21 @@
             background-image: radial-gradient(rgb(var(--c-accent) / .08) 1px, transparent 1px);
             background-size: 18px 18px;
         }
+        /* Sage Botanical: siluet daun halus */
+        .theme-sage-botanical .pattern {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M20 60c0-18 12-30 30-34-4 18-14 30-30 34zm0 0l18-22' fill='none' stroke='%236f8a69' stroke-opacity='.18' stroke-linecap='round'/%3E%3C/svg%3E");
+        }
+        /* Royal Gold: pola belah ketupat emas */
+        .theme-royal-gold .pattern {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 4l20 20-20 20L4 24z' fill='none' stroke='%23c9a24b' stroke-opacity='.14'/%3E%3C/svg%3E");
+        }
+        .theme-royal-gold .section-title, .theme-royal-gold h1, .theme-royal-gold h2 { letter-spacing: .02em; }
+
+        /* Preloader logo BW */
+        #bw-preloader { transition: opacity .6s ease, visibility .6s ease; }
+        #bw-preloader.is-hidden { opacity: 0; visibility: hidden; }
+        @keyframes bwpulse { 0%,100% { transform: scale(.94); opacity: .75; } 50% { transform: scale(1); opacity: 1; } }
+        #bw-preloader img { animation: bwpulse 1.6s ease-in-out infinite; }
 
         /* Animasi muncul saat discroll */
         .reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform .9s ease; }
@@ -101,6 +138,7 @@
         @media (prefers-reduced-motion: reduce) {
             .reveal { opacity: 1; transform: none; transition: none; }
             .slowzoom { animation: none; }
+            #bw-preloader img { animation: none; }
         }
 
         .no-scrollbar::-webkit-scrollbar { width: 4px; }
@@ -354,11 +392,36 @@
 <body
     x-data="invitation"
     class="theme-{{ $theme }} bg-paper text-ink font-sans antialiased selection:bg-accent/20"
+    style="--font-display: {{ $fonts['display'] }}; --font-sans: {{ $fonts['sans'] }}; {{ $customCss }}"
     :class="{ 'overflow-hidden': !opened || lightbox.open }"
     @keydown.window.escape="closeLightbox()"
     @keydown.window.arrow-right="lightbox.open && next()"
     @keydown.window.arrow-left="lightbox.open && prev()"
 >
+
+{{-- ================================================================
+     0. PRELOADER (logo BW) — hilang otomatis setelah halaman siap
+================================================================ --}}
+<div id="bw-preloader" class="fixed inset-0 z-[90] grid place-items-center bg-hero" role="status" aria-label="Memuat undangan">
+    <div class="flex flex-col items-center gap-5">
+        <img src="{{ asset('logo-bw.png') }}" alt="Bacirita Wedding" class="h-20 w-20 object-contain">
+        <span class="h-px w-16 overflow-hidden bg-white/20"><span class="block h-full w-1/2 animate-pulse bg-white/70"></span></span>
+    </div>
+</div>
+<script>
+    (function () {
+        var done = false;
+        function hide() {
+            if (done) return; done = true;
+            var el = document.getElementById('bw-preloader');
+            if (!el) return;
+            el.classList.add('is-hidden');
+            setTimeout(function () { el.remove(); }, 700);
+        }
+        window.addEventListener('load', function () { setTimeout(hide, 250); });
+        setTimeout(hide, 3500); // pengaman bila ada aset lambat
+    })();
+</script>
 
 {{-- ================================================================
      1. OPENING COVER (SAMPUL)
@@ -368,7 +431,7 @@
     x-transition:leave="transition duration-[1100ms] ease-in-out"
     x-transition:leave-start="translate-y-0 opacity-100"
     x-transition:leave-end="-translate-y-full opacity-0"
-    class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-ink text-white"
+    class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-hero text-white"
     aria-label="Sampul undangan"
 >
     @if ($coverUrl)
@@ -415,7 +478,7 @@
 <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_480px]">
 
     {{-- Panel kiri khusus desktop --}}
-    <aside class="relative hidden overflow-hidden bg-ink text-white lg:sticky lg:top-0 lg:block lg:h-screen">
+    <aside class="relative hidden overflow-hidden bg-hero text-white lg:sticky lg:top-0 lg:block lg:h-screen">
         @if ($coverUrl)
             <img src="{{ $coverUrl }}" alt="" class="photo absolute inset-0 h-full w-full object-cover">
         @endif
@@ -436,7 +499,7 @@
         {{-- ============================================================
              2. HERO
         ============================================================ --}}
-        <section class="relative flex min-h-[100svh] items-end overflow-hidden bg-ink text-white">
+        <section class="relative flex min-h-[100svh] items-end overflow-hidden bg-hero text-white">
             @if ($coverUrl)
                 <img src="{{ $coverUrl }}" alt="Foto {{ $invitation->couple_names }}" class="photo absolute inset-0 h-full w-full object-cover">
             @endif
@@ -524,7 +587,7 @@
         {{-- ============================================================
              5. KUTIPAN DOA
         ============================================================ --}}
-        @if ($invitation->quote_text)
+        @if ($invitation->quote_text && $show['quote'])
             <section class="px-6 pb-20">
                 <figure class="reveal relative rounded-[2rem] border border-line bg-surface px-7 pb-10 pt-12 text-center shadow-sm">
                     <svg class="absolute left-1/2 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-paper p-1.5 text-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -541,7 +604,7 @@
         {{-- ============================================================
              6. COUNTDOWN
         ============================================================ --}}
-        @if ($config['countdownTarget'])
+        @if ($config['countdownTarget'] && $show['countdown'])
             <section id="countdown" class="bg-ink px-8 py-20 text-center text-paper">
                 <p class="eyebrow text-paper/60">Menuju Hari Bahagia</p>
                 <h2 class="mt-4 font-display text-4xl">Save the Date</h2>
@@ -619,7 +682,7 @@
         {{-- ============================================================
              8. GALERI + LIGHTBOX
         ============================================================ --}}
-        @if (count($gallery))
+        @if (count($gallery) && $show['gallery'])
             <section id="galeri" class="px-4 py-20">
                 <div class="text-center">
                     <p class="eyebrow text-accent">Our Moments</p>
@@ -671,7 +734,7 @@
         {{-- ============================================================
              9. AMPLOP DIGITAL
         ============================================================ --}}
-        @if ($banks->isNotEmpty())
+        @if ($banks->isNotEmpty() && $show['gift'])
             <section id="hadiah" class="bg-surface px-6 py-20 text-center">
                 <p class="eyebrow text-accent">Wedding Gift</p>
                 <h2 class="section-title mt-3">Amplop Digital</h2>
@@ -712,6 +775,7 @@
         {{-- ============================================================
              10. RSVP & DOA RESTU
         ============================================================ --}}
+        @if ($show['rsvp'])
         <section id="rsvp" class="px-6 py-20">
             <div class="text-center">
                 <p class="eyebrow text-accent">RSVP</p>
@@ -821,6 +885,7 @@
                 </div>
             </div>
         </section>
+        @endif
 
         {{-- ============================================================
              11. PENUTUP
@@ -837,10 +902,12 @@
         {{-- ============================================================
              12. FOOTER BRANDING
         ============================================================ --}}
-        <footer class="border-t border-line px-6 pb-24 pt-8 text-center">
-            <a href="{{ url('/') }}" class="group inline-flex items-baseline gap-1.5 text-[10px] uppercase tracking-[0.3em] text-muted transition hover:text-accent">
-                Digital Invitation by
-                <span class="font-display text-sm normal-case italic tracking-normal text-ink transition group-hover:text-accent">Bacirita Wedding</span>
+        <footer class="border-t border-line px-6 pb-24 pt-10 text-center">
+            <a href="{{ url('/') }}" class="group inline-flex flex-col items-center gap-3" aria-label="Bacirita Wedding">
+                <span class="text-[10px] uppercase tracking-[0.3em] text-muted transition group-hover:text-accent">Digital Invitation by</span>
+                <span class="inline-flex items-center rounded-full bg-white px-5 py-2.5 shadow-sm ring-1 ring-black/5 transition group-hover:shadow-md">
+                    <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-8 w-auto object-contain" loading="lazy">
+                </span>
             </a>
         </footer>
     </main>

@@ -82,6 +82,12 @@ class InvitationController extends Controller
             'banks' => $banks,
             'audioUrl' => $invitation->audio_url,
             'config' => $config,
+            // Fitur 3 — kustomisasi per undangan (custom_settings)
+            'fonts' => Invitation::FONT_PAIRS[$invitation->fontPairKey()],
+            'customCss' => $invitation->customCssVariables(),
+            'show' => collect(array_keys(Invitation::TOGGLEABLE_SECTIONS))
+                ->mapWithKeys(fn (string $key) => [str_replace('show_', '', $key) => $invitation->sectionVisible($key)])
+                ->all(), // ['countdown' => true, 'quote' => true, 'gallery' => true, 'gift' => true, 'rsvp' => true]
         ]);
     }
 

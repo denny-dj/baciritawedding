@@ -6,10 +6,12 @@ use App\Models\Invitation;
 use Illuminate\Database\Seeder;
 
 /**
- * Membuat 3 undangan DEMO untuk tombol "Preview" di landing page:
+ * Membuat 5 undangan DEMO (1 per tema) untuk tombol "Preview" di landing page:
  *   /u/demo-monochrome-editorial
  *   /u/demo-classic-islamic
  *   /u/demo-pure-ivory
+ *   /u/demo-sage-botanical
+ *   /u/demo-royal-gold
  *
  * Jalankan: php artisan db:seed --class=InvitationDemoSeeder
  * Aman dijalankan ulang (updateOrCreate berdasarkan slug).

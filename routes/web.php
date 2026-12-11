@@ -10,3 +10,4 @@ Route::post('/inquiry', [HomeController::class, 'storeInquiry'])
     ->middleware('throttle:5,1')
     ->name('inquiry.store');
     require __DIR__ . '/invitations.php';
+    require __DIR__.'/bacirita.php';

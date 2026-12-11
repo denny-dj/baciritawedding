@@ -13,6 +13,10 @@
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#000000">
 
+    {{-- Favicon & Apple Touch Icon (Logo BW) --}}
+    <link rel="icon" type="image/png" href="{{ asset('logo-bw.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('logo-bw.png') }}">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -36,14 +40,51 @@
         };
     </script>
 
+    {{-- Muat Alpine.js & helper modal dari partial head --}}
+    @includeIf('partials.bacirita.head')
+
     <style>
         body { font-family: 'Jost', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
         .font-serif { font-feature-settings: "liga" 1, "dlig" 1; }
-        section[id] { scroll-margin-top: 72px; }
+        section[id] { scroll-margin-top: 76px; }
+        [x-cloak] { display: none !important; }
 
-        /* Navbar transparan -> gelap saat scroll */
-        #navbar { transition: background-color .4s ease, backdrop-filter .4s ease, padding .4s ease, border-color .4s ease; border-bottom: 1px solid transparent; }
-        #navbar.is-scrolled { background-color: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: rgba(255, 255, 255, .08); }
+        /* Preloader Logo BW Besar & Presisi Center */
+        #bwPreloader {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            background-color: #ffffff !important;
+            display: grid !important;
+            place-items: center !important;
+            transition: opacity .5s ease, visibility .5s ease;
+        }
+        #bwPreloader.is-done {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        /* Navbar Adaptif Kontras (Tidak Transparan):
+           - Di atas section gelap (data-surface="dark") -> Navbar Putih, Teks Hitam
+           - Di atas section terang (data-surface="light") -> Navbar Hitam, Teks Putih */
+        #navbar {
+            transition: background-color .3s ease, color .3s ease, border-color .3s ease;
+            border-bottom: 1px solid rgba(0, 0, 0, .08);
+        }
+        #navbar.nav-on-dark {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            border-bottom-color: rgba(0, 0, 0, .1) !important;
+        }
+        #navbar.nav-on-light {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+            border-bottom-color: rgba(255, 255, 255, .12) !important;
+        }
+        #navbar.nav-on-light .nav-brand-logo {
+            filter: invert(1) brightness(2);
+        }
         .nav-link { position: relative; }
         .nav-link::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 0; height: 1px; background: currentColor; transition: width .3s ease; }
         .nav-link:hover::after { width: 100%; }
@@ -69,14 +110,14 @@
         .btn[aria-disabled="true"] { opacity: .35; pointer-events: none; }
 
         /* Kalender */
-        .cal-day { position: relative; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all .2s ease; }
+        .cal-day { position: relative; aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; transition: all .2s ease; }
         .cal-available { background: #fff; border: 1px solid #000; color: #000; }
         .cal-available:hover { background: #F5F5F5; }
         .cal-limited { background: #fff; border: 1px dashed #000; color: #000; }
         .cal-limited:hover { background: #F5F5F5; }
         .cal-booked { background: #F5F5F5; border: 1px solid #e5e5e5; color: #a3a3a3; text-decoration: line-through; cursor: not-allowed; }
         .cal-past { background: #fff; border: 1px solid #f0f0f0; color: #d4d4d4; cursor: not-allowed; }
-        .cal-today::after { content: ""; position: absolute; bottom: 6px; width: 4px; height: 4px; border-radius: 9999px; background: currentColor; }
+        .cal-today::after { content: ""; position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 9999px; background: currentColor; }
         .cal-selected { background: #000 !important; color: #fff !important; border-color: #000 !important; }
 
         /* Form */
@@ -89,26 +130,49 @@
         .faq-icon { transition: transform .3s ease; }
         .faq-item.is-open .faq-icon { transform: rotate(45deg); }
 
-        /* Hero scroll cue */
-        @keyframes scrollCue { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
-        .scroll-cue { animation: scrollCue 2.2s ease-in-out infinite; }
-
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
-            .scroll-cue { animation: none; }
             * { transition-duration: .01ms !important; }
         }
     </style>
 </head>
 
 @php
-    /* ---------------- Data dari HomeController (dengan fallback aman) ---------------- */
+    /* ---------------- Data dari HomeController & Model Baru (dengan fallback aman) ---------------- */
     $setting             = $setting ?? null;
     $portfolioItems      = collect($portfolioItems ?? []);
     $portfolioCategories = collect($portfolioCategories ?? []);
     $scheduleMap         = $scheduleMap ?? [];
     $reviewItems         = collect($reviewItems ?? []);
     $packageOptions      = collect($packageOptions ?? []);
+
+    /* ---------------- Hitung Jumlah Booking per Tanggal (Kuota Maksimal 2 Klien / Hari) ---------------- */
+    $slotCountMap = [];
+    foreach ($scheduleMap as $dKey => $dStat) {
+        if ($dStat === 'booked') {
+            $slotCountMap[$dKey] = 2;
+        } elseif ($dStat === 'limited') {
+            $slotCountMap[$dKey] = 1;
+        }
+    }
+
+    if (class_exists(\App\Models\Inquiry::class)) {
+        $activeInquiries = \App\Models\Inquiry::query()
+            ->whereIn('status', ['soft_hold', 'confirmed'])
+            ->get();
+
+        foreach ($activeInquiries as $inq) {
+            if ($inq->status === 'soft_hold' && $inq->hold_expires_at && $inq->hold_expires_at->isPast()) {
+                continue;
+            }
+            $rawDate = $inq->preferred_date ?? $inq->event_date ?? null;
+            if (! $rawDate) {
+                continue;
+            }
+            $dateStr = \Illuminate\Support\Carbon::parse($rawDate)->toDateString();
+            $slotCountMap[$dateStr] = min(2, ($slotCountMap[$dateStr] ?? 0) + 1);
+        }
+    }
 
     /* ---------------- Pengaturan WhatsApp (dari CMS /admin) ---------------- */
     $waNumber         = $setting?->formatted_whatsapp;
@@ -122,10 +186,12 @@
     $instagramHandle = $instagramUrl ? '@' . trim((string) parse_url($instagramUrl, PHP_URL_PATH), '/') : null;
     $instagramHandle = ($instagramHandle && $instagramHandle !== '@') ? $instagramHandle : 'Instagram';
 
-    /* Endpoint Soft-Hold (pakai route yang sudah ada bila tersedia) */
-    $inquiryAction = \Illuminate\Support\Facades\Route::has('inquiries.store')
-        ? route('inquiries.store')
-        : (\Illuminate\Support\Facades\Route::has('inquiry.store') ? route('inquiry.store') : url('/inquiry'));
+    /* Endpoint Soft-Hold */
+    $inquiryAction = \Illuminate\Support\Facades\Route::has('bacirita.booking.store')
+        ? route('bacirita.booking.store')
+        : (\Illuminate\Support\Facades\Route::has('inquiries.store')
+            ? route('inquiries.store')
+            : (\Illuminate\Support\Facades\Route::has('inquiry.store') ? route('inquiry.store') : url('/inquiry')));
 
     /* Strip Instagram: ambil foto dari portofolio */
     $instagramPhotos = $portfolioItems
@@ -134,35 +200,16 @@
         ->take(6)
         ->values();
 
-    /* ---------------- Konten statis (sesuaikan dengan copy pada bacirita_wedding.html) ---------------- */
-    $crew = [
-        ['name' => 'Nama Crew', 'role' => 'Founder & Lead Planner', 'photo' => null],
-        ['name' => 'Nama Crew', 'role' => 'Creative Director',      'photo' => null],
-        ['name' => 'Nama Crew', 'role' => 'Wedding Coordinator',    'photo' => null],
-        ['name' => 'Nama Crew', 'role' => 'Client Relations',       'photo' => null],
-    ];
-
     $aboutPillars = [
         ['title' => 'Mendengar', 'desc' => 'Setiap rencana dimulai dari percakapan tentang cerita dan harapan Anda.'],
         ['title' => 'Merangkai', 'desc' => 'Konsep, vendor, dan alur acara disusun rapi sesuai karakter pasangan.'],
         ['title' => 'Menjaga',   'desc' => 'Di hari H, tim kami memastikan setiap detail berjalan sesuai rencana.'],
     ];
 
-    $vendorCategories = [
-        ['title' => 'Venue',                    'desc' => 'Gedung, hotel, hingga venue outdoor yang sesuai skala acara.'],
-        ['title' => 'Dekorasi & Floral',        'desc' => 'Penataan panggung, pelaminan, dan rangkaian bunga.'],
-        ['title' => 'Katering',                 'desc' => 'Pilihan menu dan layanan prasmanan maupun gubukan.'],
-        ['title' => 'Fotografi & Videografi',   'desc' => 'Dokumentasi momen dari persiapan hingga resepsi.'],
-        ['title' => 'Rias & Busana',            'desc' => 'MUA, hairdo, busana pengantin, dan keluarga.'],
-        ['title' => 'Hiburan & Musik',          'desc' => 'Band, akustik, MC, dan pengisi acara.'],
-        ['title' => 'Undangan & Suvenir',       'desc' => 'Undangan cetak maupun digital, serta suvenir tamu.'],
-        ['title' => 'Sound, Lighting & Stage',  'desc' => 'Tata suara, cahaya, dan konstruksi panggung.'],
-    ];
-
     $faqs = [
-        ['q' => 'Kapan sebaiknya mulai booking tanggal?', 'a' => 'Semakin awal semakin leluasa memilih tanggal, venue, dan vendor. Silakan cek ketersediaan pada kalender di atas, lalu amankan tanggal pilihan Anda dengan Soft-Hold atau konsultasi langsung via WhatsApp.'],
-        ['q' => 'Apa itu Soft-Hold tanggal?', 'a' => 'Soft-Hold adalah penandaan sementara atas tanggal pilihan Anda sambil menunggu sesi konsultasi. Tanggal belum terkunci sampai dikonfirmasi oleh tim Bacirita.'],
-        ['q' => 'Bagaimana cara memulai konsultasi?', 'a' => 'Anda dapat mengirim formulir Soft-Hold pada bagian Booking Tanggal, atau menekan tombol konsultasi WhatsApp. Tim kami akan menghubungi Anda untuk membahas konsep, jumlah tamu, dan kebutuhan acara.'],
+        ['q' => 'Kapan sebaiknya mulai booking tanggal?', 'a' => 'Semakin awal semakin leluasa memilih tanggal, venue, dan vendor. Silakan cek ketersediaan pada kalender di atas (maksimal 2 acara per tanggal), lalu amankan tanggal pilihan Anda dengan Soft-Hold atau konsultasi langsung via WhatsApp.'],
+        ['q' => 'Apa itu Soft-Hold tanggal?', 'a' => 'Soft-Hold adalah penandaan sementara atas tanggal pilihan Anda selama 3x24 jam sambil menunggu sesi konsultasi. Tanggal akan terkunci penuh setelah konfirmasi dan pembayaran DP dengan tim Bacirita.'],
+        ['q' => 'Bagaimana cara memulai konsultasi?', 'a' => 'Anda dapat menekan tombol Konsultasi WhatsApp kapan saja untuk langsung terhubung dengan admin kami tanpa harus menentukan tanggal terlebih dahulu, atau mengirim formulir Soft-Hold pada bagian Booking Tanggal.'],
         ['q' => 'Apakah kami bisa menggunakan vendor pilihan sendiri?', 'a' => 'Bisa didiskusikan saat konsultasi. Kami akan menyesuaikan koordinasi agar vendor pilihan Anda dan vendor rekanan Bacirita berjalan selaras.'],
         ['q' => 'Apakah melayani acara di luar kota?', 'a' => 'Silakan sampaikan lokasi acara Anda saat konsultasi, tim kami akan menjelaskan ketentuan layanannya.'],
     ];
@@ -173,28 +220,55 @@
 <body class="bg-white text-black antialiased selection:bg-black selection:text-white">
 
 {{-- =====================================================================
-     NAVBAR
+     PRELOADER LOGO BW (BESAR & PRESISI CENTER)
 ===================================================================== --}}
-<header id="navbar" class="fixed inset-x-0 top-0 z-50">
-    <div class="max-w-7xl mx-auto px-6 lg:px-10 h-[72px] flex items-center justify-between text-white">
-        <a href="#beranda" class="flex flex-col leading-none" aria-label="Bacirita Wedding — Beranda">
-            <span class="font-serif text-2xl tracking-wide">Bacirita</span>
-            <span class="text-[9px] tracking-[.55em] uppercase mt-1 opacity-80">Wedding</span>
+<div id="bwPreloader" aria-label="Memuat halaman Bacirita Wedding">
+    <div class="flex flex-col items-center justify-center text-center px-6">
+        <img src="{{ asset('logo-bw.png') }}" alt="Bacirita Wedding" class="w-40 h-40 sm:w-48 sm:h-48 object-contain animate-pulse">
+        <span class="mt-4 eyebrow !text-[10px] text-neutral-500">Memuat Cerita...</span>
+    </div>
+</div>
+
+{{-- =====================================================================
+     NAVBAR SOLID ADAPTIF (KONTRAS DENGAN BACKGROUND SECTION)
+===================================================================== --}}
+<header id="navbar" class="fixed inset-x-0 top-0 z-50 nav-on-dark">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 h-[76px] flex items-center justify-between">
+        <a href="#beranda" class="flex items-center gap-3" aria-label="Bacirita Wedding — Beranda">
+            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="nav-brand-logo h-10 sm:h-11 w-auto object-contain transition duration-300">
         </a>
 
-        <nav class="hidden lg:flex items-center gap-8 text-[11px] tracking-[.24em] uppercase" aria-label="Navigasi utama">
+        <nav class="hidden lg:flex items-center gap-7 text-[11px] tracking-[.24em] uppercase" aria-label="Navigasi utama">
             <a href="#tentang" class="nav-link" data-open-about>Tentang</a>
-            <a href="#galeri" class="nav-link">Cerita</a>
+
+            {{-- Menu Cerita + Submenu Galeri Bacirita Wedding (BTS) --}}
+            <div class="relative group py-3">
+                <a href="#galeri" class="nav-link inline-flex items-center gap-1.5">
+                    Cerita
+                    <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                </a>
+                <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 absolute left-0 top-full pt-1 w-64">
+                    <div class="bg-white text-black border border-black shadow-xl py-2">
+                        <a href="#galeri" class="block px-5 py-3 text-[11px] tracking-[.2em] uppercase hover:bg-black hover:text-white transition">
+                            Cerita Pasangan
+                        </a>
+                        <a href="#galeri-bts" class="block px-5 py-3 text-[11px] tracking-[.2em] uppercase hover:bg-black hover:text-white transition border-t border-neutral-200">
+                            Galeri Bacirita Wedding
+                        </a>
+                    </div>
+                </div>
+            </div>
+
             <a href="#vendor" class="nav-link">Vendor</a>
             <a href="#kalender" class="nav-link">Booking Tanggal</a>
             <a href="#ulasan" class="nav-link">Ulasan Klien</a>
             <a href="#faq" class="nav-link">Tanya Jawab</a>
+
             @if ($waEnabled)
-                <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-ghost-light !py-3 !px-5">
-                    {!! $waIcon !!} Konsultasi WA
+                <a href="{{ $waLink }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 px-5 py-3 text-[11px] tracking-[.24em] uppercase border border-current hover:opacity-75 transition">
+                    {!! $waIcon !!} Konsultasi
                 </a>
-            @else
-                <a href="#kalender" class="btn btn-ghost-light !py-3 !px-5">Konsultasi</a>
             @endif
         </nav>
 
@@ -204,22 +278,25 @@
     </div>
 
     {{-- Menu mobile --}}
-    <div id="mobileMenu" class="hidden lg:hidden fixed inset-0 bg-black/95 text-white z-50">
-        <div class="h-[72px] px-6 flex items-center justify-between">
-            <span class="font-serif text-2xl">Bacirita</span>
+    <div id="mobileMenu" class="hidden lg:hidden fixed inset-0 bg-black text-white z-50 overflow-y-auto">
+        <div class="h-[76px] px-6 flex items-center justify-between border-b border-white/15">
+            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-10 w-auto object-contain invert brightness-200">
             <button type="button" class="p-2 -mr-2" data-toggle-menu aria-label="Tutup menu">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
         </div>
-        <nav class="px-6 pt-10 flex flex-col gap-7 font-serif text-3xl" aria-label="Navigasi mobile">
+        <nav class="px-6 py-10 flex flex-col gap-6 font-serif text-3xl" aria-label="Navigasi mobile">
             <a href="#tentang" data-open-about>Tentang</a>
-            <a href="#galeri">Cerita</a>
+            <a href="#galeri">Cerita Pasangan</a>
+            <a href="#galeri-bts" class="text-2xl text-neutral-300 pl-4 border-l border-white/30">Galeri Bacirita Wedding</a>
             <a href="#vendor">Vendor</a>
             <a href="#kalender">Booking Tanggal</a>
             <a href="#ulasan">Ulasan Klien</a>
             <a href="#faq">Tanya Jawab</a>
             @if ($waEnabled)
-                <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-light mt-6 !font-sans self-start">{!! $waIcon !!} Konsultasi WA</a>
+                <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-light mt-6 !font-sans self-start">
+                    {!! $waIcon !!} Konsultasi WhatsApp
+                </a>
             @endif
         </nav>
     </div>
@@ -228,40 +305,39 @@
 <main>
 
 {{-- =====================================================================
-     HERO FULLSCREEN VIDEO
+     HERO FULLSCREEN (BACKGROUND GELAP -> NAVBAR PUTIH)
 ===================================================================== --}}
-<section id="beranda" class="relative h-[100svh] min-h-[620px] w-full overflow-hidden bg-black text-white">
-    <video id="heroVideo" class="absolute inset-0 w-full h-full object-cover" autoplay muted loop playsinline poster="{{ asset('hero-poster.jpg') }}" preload="metadata">
-        <source src="{{ asset('hero-video.mp4') }}" type="video/mp4">
-    </video>
-    <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/70"></div>
+<section id="beranda" data-surface="dark" class="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-black text-white pt-[76px]">
+    @includeIf('partials.bacirita.hero')
 
-    <div class="relative z-10 h-full max-w-7xl mx-auto px-6 lg:px-10 flex flex-col items-center justify-center text-center">
-        <p class="eyebrow text-white/80">Wedding Organizer &amp; Planner</p>
-        <h1 class="font-serif mt-6 text-[3.25rem] leading-[0.95] sm:text-7xl md:text-8xl lg:text-[8.5rem] font-normal tracking-tight">
-            Bacirita <em class="italic font-normal">Wedding</em>
-        </h1>
-        <p class="mt-8 text-base md:text-lg font-light tracking-wide text-white/85 max-w-xl">
-            Setiap cinta punya cerita. Mari bacirita.
-        </p>
-        <div class="mt-12 flex flex-col sm:flex-row items-center gap-4">
-            <a href="#kalender" class="btn btn-light">Cek Ketersediaan Tanggal</a>
-            @if ($waEnabled)
-                <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-ghost-light">{!! $waIcon !!} {{ $waButtonText }}</a>
-            @endif
+    @if (!view()->exists('partials.bacirita.hero'))
+        <video id="heroVideo" class="absolute inset-0 w-full h-full object-cover" autoplay muted loop playsinline poster="{{ asset('hero-poster.jpg') }}" preload="metadata">
+            <source src="{{ asset('hero-video.mp4') }}" type="video/mp4">
+        </video>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75"></div>
+
+        <div class="relative z-10 h-full max-w-7xl mx-auto px-6 lg:px-10 flex flex-col items-center justify-center text-center">
+            <p class="eyebrow text-white/80">Wedding Organizer &amp; Planner</p>
+            <h1 class="font-serif mt-6 text-[3.25rem] leading-[0.95] sm:text-7xl md:text-8xl lg:text-[8.5rem] font-normal tracking-tight">
+                Bacirita <em class="italic font-normal">Wedding</em>
+            </h1>
+            <p class="mt-8 text-base md:text-lg font-light tracking-wide text-white/85 max-w-xl">
+                Setiap cinta punya cerita. Mari bacirita.
+            </p>
+            <div class="mt-12 flex flex-col sm:flex-row items-center gap-4">
+                <a href="#kalender" class="btn btn-light">Cek Ketersediaan Tanggal</a>
+                @if ($waEnabled)
+                    <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-ghost-light">{!! $waIcon !!} {{ $waButtonText }}</a>
+                @endif
+            </div>
         </div>
-    </div>
-
-    <a href="#galeri" class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3 text-white/70" aria-label="Gulir ke bawah">
-        <span class="eyebrow !text-[9px]">Gulir</span>
-        <span class="block w-px h-12 bg-white/70 scroll-cue"></span>
-    </a>
+    @endif
 </section>
 
 {{-- =====================================================================
-     GALERI & CERITA MEREKA
+     01 — GALERI & CERITA MEREKA (BACKGROUND PUTIH -> NAVBAR HITAM)
 ===================================================================== --}}
-<section id="galeri" class="py-24 md:py-36 bg-white">
+<section id="galeri" data-surface="light" class="py-24 md:py-36 bg-white">
     <div class="max-w-7xl mx-auto px-6 lg:px-10">
         <div class="grid md:grid-cols-12 gap-8 items-end">
             <div class="md:col-span-7">
@@ -317,38 +393,23 @@
 </section>
 
 {{-- =====================================================================
-     VENDOR REKANAN
+     SUBMENU: GALERI BEHIND THE SCENES (BTS) BACIRITA WEDDING
 ===================================================================== --}}
-<section id="vendor" class="py-24 md:py-36 bg-mist">
-    <div class="max-w-7xl mx-auto px-6 lg:px-10">
-        <div class="grid md:grid-cols-12 gap-8 items-end">
-            <div class="md:col-span-7">
-                <p class="eyebrow text-neutral-500">02 — Vendor Rekanan</p>
-                <h2 class="font-serif text-5xl md:text-7xl leading-[1.02] mt-5">Dirangkai oleh <em class="italic">tangan-tangan</em> terbaik</h2>
-            </div>
-            <p class="md:col-span-5 text-neutral-600 leading-relaxed font-light">
-                Kami berkoordinasi dengan jaringan vendor rekanan pada setiap lini, agar seluruh detail hari bahagia Anda berjalan selaras.
-            </p>
-        </div>
-
-        <div class="mt-16 grid grid-cols-2 md:grid-cols-4 border-t border-l border-neutral-200 bg-white">
-            @foreach ($vendorCategories as $vendor)
-                <div class="group border-r border-b border-neutral-200 p-6 md:p-8 min-h-[200px] md:min-h-[240px] flex flex-col justify-between hover:bg-black hover:text-white transition-colors duration-500">
-                    <span class="eyebrow text-neutral-400 group-hover:text-white/60">{{ sprintf('%02d', $loop->iteration) }}</span>
-                    <div>
-                        <h3 class="font-serif text-xl md:text-2xl leading-tight">{{ $vendor['title'] }}</h3>
-                        <p class="mt-3 text-sm font-light text-neutral-500 group-hover:text-white/70 leading-relaxed">{{ $vendor['desc'] }}</p>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
+<div id="galeri-bts" data-surface="light">
+    @includeIf('partials.bacirita.bts-gallery')
+</div>
 
 {{-- =====================================================================
-     KALENDER KETERSEDIAAN TANGGAL
+     02 — VENDOR REKANAN (KLIK KATEGORI -> POPUP PARTNER & GALERI KERJA SAMA)
 ===================================================================== --}}
-<section id="kalender" class="py-24 md:py-36 bg-white">
+<div data-surface="light">
+    @includeIf('partials.bacirita.vendor-section')
+</div>
+
+{{-- =====================================================================
+     03 — KALENDER KETERSEDIAAN TANGGAL (MAKSIMAL 2 KLIEN PER HARI)
+===================================================================== --}}
+<section id="kalender" data-surface="light" class="py-24 md:py-36 bg-white">
     <div class="max-w-7xl mx-auto px-6 lg:px-10">
         <div class="grid md:grid-cols-12 gap-8 items-end">
             <div class="md:col-span-7">
@@ -356,7 +417,7 @@
                 <h2 class="font-serif text-5xl md:text-7xl leading-[1.02] mt-5">Ketersediaan <em class="italic">Tanggal</em></h2>
             </div>
             <p class="md:col-span-5 text-neutral-600 leading-relaxed font-light">
-                Pilih tanggal impian Anda, amankan sementara dengan Soft-Hold, atau langsung konsultasikan via WhatsApp.
+                Setiap tanggal memiliki kuota maksimal <strong>2 acara per hari</strong>. Pilih tanggal impian Anda, amankan sementara dengan Soft-Hold, atau langsung konsultasikan via WhatsApp.
             </p>
         </div>
 
@@ -389,9 +450,9 @@
                 <div id="calGrid" class="grid grid-cols-7 gap-1.5 md:gap-2 mt-3" role="grid" aria-label="Kalender ketersediaan"></div>
 
                 <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-xs tracking-wide text-neutral-600">
-                    <span class="flex items-center gap-3"><span class="w-5 h-5 border border-black bg-white"></span> Tersedia</span>
-                    <span class="flex items-center gap-3"><span class="w-5 h-5 border border-dashed border-black bg-white"></span> Slot Terbatas</span>
-                    <span class="flex items-center gap-3"><span class="w-5 h-5 border border-neutral-200 bg-mist flex items-center justify-center text-[10px] text-neutral-400 line-through">00</span> Sudah Terbooking</span>
+                    <span class="flex items-center gap-3"><span class="w-5 h-5 border border-black bg-white"></span> Tersedia (2 Slot)</span>
+                    <span class="flex items-center gap-3"><span class="w-5 h-5 border border-dashed border-black bg-white"></span> Tersisa 1 Slot</span>
+                    <span class="flex items-center gap-3"><span class="w-5 h-5 border border-neutral-200 bg-mist flex items-center justify-center text-[10px] text-neutral-400 line-through">00</span> Penuh (2/2 Terbooking)</span>
                 </div>
             </div>
 
@@ -445,7 +506,7 @@
                     </div>
 
                     <button type="submit" id="softHoldSubmit" class="btn btn-dark w-full" disabled>Ajukan Soft-Hold Tanggal</button>
-                    <p class="text-xs text-neutral-500 leading-relaxed">Soft-Hold bersifat sementara dan belum mengunci tanggal. Tim Bacirita akan menghubungi Anda untuk konfirmasi.</p>
+                    <p class="text-xs text-neutral-500 leading-relaxed">Soft-Hold berlaku 3x24 jam dan belum mengunci tanggal secara permanen. Tim Bacirita akan menghubungi Anda untuk konfirmasi.</p>
                 </form>
 
                 @if ($waEnabled)
@@ -462,9 +523,9 @@
 </section>
 
 {{-- =====================================================================
-     ULASAN KLIEN DI MEDIA SOSIAL
+     04 — ULASAN KLIEN DI MEDIA SOSIAL
 ===================================================================== --}}
-<section id="ulasan" class="py-24 md:py-36 bg-mist">
+<section id="ulasan" data-surface="light" class="py-24 md:py-36 bg-mist">
     <div class="max-w-7xl mx-auto px-6 lg:px-10">
         <div class="grid md:grid-cols-12 gap-8 items-end">
             <div class="md:col-span-7">
@@ -517,9 +578,9 @@
 </section>
 
 {{-- =====================================================================
-     FAQ
+     05 — FAQ
 ===================================================================== --}}
-<section id="faq" class="py-24 md:py-36 bg-white">
+<section id="faq" data-surface="light" class="py-24 md:py-36 bg-white">
     <div class="max-w-5xl mx-auto px-6 lg:px-10">
         <div class="text-center">
             <p class="eyebrow text-neutral-500">05 — Tanya Jawab</p>
@@ -543,9 +604,9 @@
 </section>
 
 {{-- =====================================================================
-     CTA PENUTUP
+     CTA PENUTUP (BACKGROUND HITAM -> NAVBAR PUTIH)
 ===================================================================== --}}
-<section class="bg-black text-white py-28 md:py-40">
+<section data-surface="dark" class="bg-black text-white py-28 md:py-40">
     <div class="max-w-5xl mx-auto px-6 lg:px-10 text-center">
         <p class="eyebrow text-white/60">Mari Bacirita</p>
         <h2 class="font-serif text-5xl md:text-7xl lg:text-8xl leading-[1] mt-6">Setiap cinta <em class="italic">punya cerita.</em></h2>
@@ -560,10 +621,10 @@
 </section>
 
 {{-- =====================================================================
-     STRIP INSTAGRAM
+     STRIP INSTAGRAM (BACKGROUND PUTIH -> NAVBAR HITAM)
 ===================================================================== --}}
 @if ($instagramPhotos->isNotEmpty())
-    <section class="bg-white" aria-label="Instagram">
+    <section data-surface="light" class="bg-white" aria-label="Instagram">
         <div class="max-w-7xl mx-auto px-6 lg:px-10 py-14 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
                 <p class="eyebrow text-neutral-500">Ikuti Cerita Kami</p>
@@ -591,15 +652,15 @@
 <footer class="bg-black text-white">
     <div class="max-w-7xl mx-auto px-6 lg:px-10 py-20 grid md:grid-cols-12 gap-12">
         <div class="md:col-span-5">
-            <p class="font-serif text-4xl">Bacirita</p>
-            <p class="eyebrow !text-[9px] mt-2 text-white/60 !tracking-[.55em]">Wedding</p>
+            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-12 w-auto object-contain invert brightness-200">
             <p class="mt-8 text-white/60 font-light leading-relaxed max-w-sm">Setiap cinta punya cerita. Mari bacirita.</p>
         </div>
         <div class="md:col-span-3">
             <p class="eyebrow text-white/50">Jelajahi</p>
             <ul class="mt-6 space-y-3 text-sm font-light">
                 <li><a href="#tentang" data-open-about class="hover:underline underline-offset-4">Tentang</a></li>
-                <li><a href="#galeri" class="hover:underline underline-offset-4">Cerita</a></li>
+                <li><a href="#galeri" class="hover:underline underline-offset-4">Cerita Pasangan</a></li>
+                <li><a href="#galeri-bts" class="hover:underline underline-offset-4">Galeri Bacirita Wedding</a></li>
                 <li><a href="#vendor" class="hover:underline underline-offset-4">Vendor</a></li>
                 <li><a href="#kalender" class="hover:underline underline-offset-4">Booking Tanggal</a></li>
                 <li><a href="#ulasan" class="hover:underline underline-offset-4">Ulasan Klien</a></li>
@@ -610,7 +671,7 @@
             <p class="eyebrow text-white/50">Hubungi Kami</p>
             <ul class="mt-6 space-y-3 text-sm font-light">
                 @if ($waEnabled)
-                    <li><a href="{{ $waLink }}" target="_blank" rel="noopener" class="inline-flex items-center gap-3 hover:underline underline-offset-4">{!! $waIcon !!} +{{ $waNumber }}</a></li>
+                    <li><a href="{{ $waLink }}" target="_blank" rel="noopener" class="inline-flex items-center gap-3 hover:underline underline-offset-4">{!! $waIcon !!} Konsultasi WhatsApp (+{{ $waNumber }})</a></li>
                 @endif
                 @if ($instagramUrl)
                     <li><a href="{{ $instagramUrl }}" target="_blank" rel="noopener" class="hover:underline underline-offset-4">Instagram {{ $instagramHandle !== 'Instagram' ? $instagramHandle : '' }}</a></li>
@@ -628,12 +689,22 @@
 </footer>
 
 {{-- =====================================================================
-     MODAL FULL-SCREEN: TENTANG BACIRITA WEDDING
+     MODAL POP-UP: VENDOR REKANAN & HASIL KERJA SAMA
+===================================================================== --}}
+@includeIf('partials.bacirita.vendor-modal')
+
+{{-- =====================================================================
+     MODAL KONFIRMASI BERHASIL HOLD TANGGAL
+===================================================================== --}}
+@includeIf('partials.bacirita.hold-success-modal')
+
+{{-- =====================================================================
+     MODAL FULL-SCREEN: TENTANG BACIRITA WEDDING (10 CREW BW)
 ===================================================================== --}}
 <div id="tentang" class="hidden fixed inset-0 z-[70] bg-white overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
-    <div class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-neutral-200">
-        <div class="max-w-7xl mx-auto px-6 lg:px-10 h-[72px] flex items-center justify-between">
-            <span class="font-serif text-2xl">Bacirita</span>
+    <div class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-neutral-200">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 h-[76px] flex items-center justify-between">
+            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-10 w-auto object-contain">
             <button type="button" class="eyebrow flex items-center gap-3 hover:opacity-60" data-close-about>Tutup <span class="text-lg leading-none" aria-hidden="true">✕</span></button>
         </div>
     </div>
@@ -660,29 +731,8 @@
             @endforeach
         </div>
 
-        <div class="mt-24">
-            <div class="flex items-end justify-between gap-6 border-b border-black pb-6">
-                <h3 class="font-serif text-4xl md:text-5xl">Crew <em class="italic">Bacirita</em></h3>
-                <p class="eyebrow text-neutral-500 hidden sm:block">Tim di balik cerita</p>
-            </div>
-            <div class="mt-10 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
-                @foreach ($crew as $member)
-                    <figure>
-                        <div class="aspect-[3/4] bg-mist overflow-hidden flex items-center justify-center">
-                            @if ($member['photo'])
-                                <img src="{{ asset($member['photo']) }}" alt="{{ $member['name'] }}" loading="lazy" class="w-full h-full object-cover grayscale">
-                            @else
-                                <span class="font-serif italic text-5xl text-neutral-300">B</span>
-                            @endif
-                        </div>
-                        <figcaption class="mt-4">
-                            <p class="font-serif text-xl">{{ $member['name'] }}</p>
-                            <p class="eyebrow !text-[10px] text-neutral-500 mt-1">{{ $member['role'] }}</p>
-                        </figcaption>
-                    </figure>
-                @endforeach
-            </div>
-        </div>
+        {{-- Grid 10 Foto Crew BW --}}
+        @includeIf('partials.bacirita.crew-grid')
 
         <div class="mt-24 flex flex-col sm:flex-row gap-4">
             <a href="#kalender" class="btn btn-dark" data-close-about>Cek Ketersediaan Tanggal</a>
@@ -697,8 +747,8 @@
      LIGHTBOX MODAL: CERITA / PORTOFOLIO
 ===================================================================== --}}
 <div id="storyModal" class="hidden fixed inset-0 z-[80] bg-white overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
-    <div class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-neutral-200">
-        <div class="max-w-6xl mx-auto px-6 lg:px-10 h-[72px] flex items-center justify-between gap-6">
+    <div class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-neutral-200">
+        <div class="max-w-6xl mx-auto px-6 lg:px-10 h-[76px] flex items-center justify-between gap-6">
             <p id="storyCategory" class="eyebrow text-neutral-500 truncate"></p>
             <button type="button" class="eyebrow flex items-center gap-3 hover:opacity-60 shrink-0" data-close-story>Tutup <span class="text-lg leading-none" aria-hidden="true">✕</span></button>
         </div>
@@ -759,7 +809,8 @@
 
     const WA = @json($waConfig);
     const PORTFOLIOS = @json($portfolioItems->values());
-    const SCHEDULE = @json((object) $scheduleMap);
+    const SLOT_COUNTS = @json((object) $slotCountMap);
+    const MAX_SLOTS = 2;
     const OLD_DATE = @json(old('event_date'));
 
     const $ = (sel, ctx = document) => ctx.querySelector(sel);
@@ -776,40 +827,77 @@
         return `https://wa.me/${WA.number}?text=${encodeURIComponent(text)}`;
     };
 
-    /* ---------------- Navbar ---------------- */
+    /* ---------------- Preloader Logo BW ---------------- */
+    const preloader = $('#bwPreloader');
+    const hidePreloader = () => {
+        if (preloader) preloader.classList.add('is-done');
+    };
+    window.addEventListener('load', () => setTimeout(hidePreloader, 350));
+    setTimeout(hidePreloader, 2500);
+
+    /* ---------------- Navbar Solid Adaptif Kontras ---------------- */
     const navbar = $('#navbar');
-    const onScroll = () => navbar.classList.toggle('is-scrolled', window.scrollY > 40);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const surfaceBlocks = $$('[data-surface]');
+    const updateNavbarContrast = () => {
+        if (!navbar || !surfaceBlocks.length) return;
+        const probeY = navbar.offsetHeight / 2;
+        let activeSurface = 'dark';
+
+        for (const block of surfaceBlocks) {
+            const rect = block.getBoundingClientRect();
+            if (rect.top <= probeY && rect.bottom >= probeY) {
+                activeSurface = block.dataset.surface || 'light';
+                break;
+            }
+        }
+
+        navbar.classList.toggle('nav-on-dark', activeSurface === 'dark');
+        navbar.classList.toggle('nav-on-light', activeSurface !== 'dark');
+    };
+    updateNavbarContrast();
+    window.addEventListener('scroll', updateNavbarContrast, { passive: true });
+    window.addEventListener('resize', updateNavbarContrast, { passive: true });
 
     /* ---------------- Menu mobile ---------------- */
     const mobileMenu = $('#mobileMenu');
-    const closeMobileMenu = () => { mobileMenu.classList.add('hidden'); lockScroll(false); };
+    const closeMobileMenu = () => {
+        if (!mobileMenu) return;
+        mobileMenu.classList.add('hidden');
+        lockScroll(false);
+    };
     $$('[data-toggle-menu]').forEach(btn => btn.addEventListener('click', () => {
+        if (!mobileMenu) return;
         const willOpen = mobileMenu.classList.contains('hidden');
         mobileMenu.classList.toggle('hidden', !willOpen);
         lockScroll(willOpen);
     }));
-    $$('a', mobileMenu).forEach(a => a.addEventListener('click', closeMobileMenu));
+    if (mobileMenu) {
+        $$('a', mobileMenu).forEach(a => a.addEventListener('click', closeMobileMenu));
+    }
 
     /* ---------------- Modal Tentang ---------------- */
     const about = $('#tentang');
     const openAbout = (e) => {
         if (e) e.preventDefault();
+        if (!about) return;
         about.classList.remove('hidden');
         about.scrollTop = 0;
         lockScroll(true);
         history.replaceState(null, '', '#tentang');
-        $('[data-close-about]', about).focus({ preventScroll: true });
+        const closeBtn = $('[data-close-about]', about);
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
     };
     const closeAbout = () => {
+        if (!about) return;
         about.classList.add('hidden');
         lockScroll(false);
         if (location.hash === '#tentang') history.replaceState(null, '', location.pathname + location.search);
     };
     $$('[data-open-about]').forEach(el => el.addEventListener('click', openAbout));
-    $$('[data-close-about]', about).forEach(el => el.addEventListener('click', closeAbout));
-    if (location.hash === '#tentang') openAbout();
+    if (about) {
+        $$('[data-close-about]', about).forEach(el => el.addEventListener('click', closeAbout));
+        if (location.hash === '#tentang') openAbout();
+    }
 
     /* ---------------- Filter Galeri ---------------- */
     const portfolioFilters = $$('[data-portfolio-filter]');
@@ -832,7 +920,7 @@
     const storyWa = $('#storyWa');
     const openStory = (index) => {
         const p = PORTFOLIOS[index];
-        if (!p) return;
+        if (!p || !story) return;
 
         $('#storyCategory').textContent = p.category || '';
         $('#storyTitle').textContent = p.title || '';
@@ -881,20 +969,33 @@
         lockScroll(true);
         $('[data-close-story]', story).focus({ preventScroll: true });
     };
-    const closeStory = () => { story.classList.add('hidden'); lockScroll(false); };
+    const closeStory = () => {
+        if (!story) return;
+        story.classList.add('hidden');
+        lockScroll(false);
+    };
     $$('[data-open-story]').forEach(el => el.addEventListener('click', () => openStory(Number(el.dataset.openStory))));
-    $$('[data-close-story]', story).forEach(el => el.addEventListener('click', closeStory));
+    if (story) {
+        $$('[data-close-story]', story).forEach(el => el.addEventListener('click', closeStory));
+    }
 
-    /* ---------------- Kalender ---------------- */
+    /* ---------------- Kalender (Maksimal 2 Klien per Tanggal) ---------------- */
     const pad = (n) => String(n).padStart(2, '0');
     const toKey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const minMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     const maxMonth = new Date(today.getFullYear(), today.getMonth() + 24, 1);
-    const STATUS_LABEL = {
-        available: 'Tersedia — silakan ajukan Soft-Hold atau konsultasi.',
-        limited: 'Slot terbatas — segera amankan tanggal ini.',
-        booked: 'Sudah terbooking.',
+
+    const getDateInfo = (key) => {
+        const used = Number(SLOT_COUNTS[key] || 0);
+        const remaining = Math.max(0, MAX_SLOTS - used);
+        if (remaining === 0) {
+            return { status: 'booked', remaining: 0, text: 'Penuh (2/2 slot sudah terbooking).' };
+        }
+        if (remaining === 1) {
+            return { status: 'limited', remaining: 1, text: 'Tersisa 1 slot dari 2 kuota harian — segera amankan tanggal ini.' };
+        }
+        return { status: 'available', remaining: 2, text: 'Tersedia (2 slot kosong) — silakan ajukan Soft-Hold atau konsultasi.' };
     };
 
     let viewMonth = new Date(minMonth);
@@ -915,12 +1016,12 @@
     };
 
     const selectDate = (key) => {
-        const status = SCHEDULE[key] || 'available';
-        if (status === 'booked') return;
+        const info = getDateInfo(key);
+        if (info.status === 'booked') return;
         selectedKey = key;
         eventDateInput.value = key;
         $('#selDate').textContent = formatLong(key);
-        $('#selStatus').textContent = STATUS_LABEL[status];
+        $('#selStatus').textContent = info.text;
         submitBtn.disabled = false;
 
         if (calWa) {
@@ -928,7 +1029,7 @@
             if (url) {
                 calWa.href = url;
                 calWa.setAttribute('aria-disabled', 'false');
-                calWaLabel.textContent = 'Booking & Konsultasi Tanggal Ini via WhatsApp';
+                calWaLabel.textContent = 'Booking Tanggal Ini via WhatsApp';
             }
         }
         renderCalendar();
@@ -942,7 +1043,7 @@
         calNext.disabled = viewMonth >= maxMonth;
 
         calGrid.replaceChildren();
-        const offset = (new Date(y, m, 1).getDay() + 6) % 7; // Senin sebagai awal minggu
+        const offset = (new Date(y, m, 1).getDay() + 6) % 7;
         const daysInMonth = new Date(y, m + 1, 0).getDate();
 
         for (let i = 0; i < offset; i++) {
@@ -953,25 +1054,35 @@
             const key = toKey(y, m, d);
             const date = new Date(y, m, d);
             const isPast = date < today;
-            const status = SCHEDULE[key] || 'available';
+            const info = getDateInfo(key);
 
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.textContent = d;
             btn.dataset.date = key;
-            btn.className = 'cal-day ' + (isPast ? 'cal-past' : `cal-${status}`);
+            btn.className = 'cal-day ' + (isPast ? 'cal-past' : `cal-${info.status}`);
             if (date.getTime() === today.getTime()) btn.classList.add('cal-today');
             if (key === selectedKey) btn.classList.add('cal-selected');
+
+            const numSpan = document.createElement('span');
+            numSpan.textContent = d;
+            btn.appendChild(numSpan);
+
+            if (!isPast && info.status === 'limited') {
+                const badge = document.createElement('span');
+                badge.textContent = '1 slot';
+                badge.className = 'text-[9px] leading-none mt-0.5 opacity-70';
+                btn.appendChild(badge);
+            }
 
             const label = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
             if (isPast) {
                 btn.disabled = true;
                 btn.setAttribute('aria-label', `${label}, sudah lewat`);
-            } else if (status === 'booked') {
+            } else if (info.status === 'booked') {
                 btn.disabled = true;
-                btn.setAttribute('aria-label', `${label}, sudah terbooking`);
+                btn.setAttribute('aria-label', `${label}, penuh`);
             } else {
-                btn.setAttribute('aria-label', `${label}, ${status === 'limited' ? 'slot terbatas' : 'tersedia'}`);
+                btn.setAttribute('aria-label', `${label}, ${info.text}`);
                 btn.addEventListener('click', () => selectDate(key));
             }
             calGrid.appendChild(btn);
@@ -981,7 +1092,6 @@
     calPrev.addEventListener('click', () => { viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1); renderCalendar(); });
     calNext.addEventListener('click', () => { viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1); renderCalendar(); });
 
-    // Pulihkan tanggal setelah validasi gagal
     if (OLD_DATE && /^\d{4}-\d{2}-\d{2}$/.test(OLD_DATE)) {
         const [oy, om] = OLD_DATE.split('-').map(Number);
         const oldMonth = new Date(oy, om - 1, 1);
@@ -1029,16 +1139,10 @@
     /* ---------------- Tombol Esc ---------------- */
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        if (!story.classList.contains('hidden')) closeStory();
-        else if (!about.classList.contains('hidden')) closeAbout();
-        else if (!mobileMenu.classList.contains('hidden')) closeMobileMenu();
+        if (story && !story.classList.contains('hidden')) closeStory();
+        else if (about && !about.classList.contains('hidden')) closeAbout();
+        else if (mobileMenu && !mobileMenu.classList.contains('hidden')) closeMobileMenu();
     });
-
-    /* ---------------- Hormati prefers-reduced-motion ---------------- */
-    const heroVideo = $('#heroVideo');
-    if (heroVideo && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        heroVideo.pause();
-    }
 })();
 </script>
 </body>

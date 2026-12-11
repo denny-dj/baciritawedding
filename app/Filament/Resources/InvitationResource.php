@@ -73,7 +73,9 @@ class InvitationResource extends Resource
                                 ->options(Invitation::THEMES)
                                 ->default('classic-islamic')
                                 ->required()
-                                ->native(false),
+                                ->live()
+                                ->native(false)
+                                ->helperText('Warna, font & section bisa disesuaikan lagi di tab "5. Kustomisasi Tampilan".'),
 
                             Forms\Components\Select::make('timezone')
                                 ->label('Zona Waktu Acara')
@@ -311,6 +313,54 @@ class InvitationResource extends Resource
                                         ->addActionLabel('Tambah Rekening / E-Wallet'),
                                 ]),
                         ]),
+
+                    // ---------------------------------------------------
+                    // Fitur 3 — Kustomisasi per undangan (kolom JSON custom_settings)
+                    Forms\Components\Tabs\Tab::make('5. Kustomisasi Tampilan')
+                        ->icon('heroicon-o-swatch')
+                        ->schema([
+                            Forms\Components\Section::make('Warna')
+                                ->description('Kosongkan untuk memakai warna bawaan tema. Perubahan langsung berlaku setelah disimpan.')
+                                ->schema([
+                                    Forms\Components\ColorPicker::make('custom_settings.bg_color')
+                                        ->label('Warna Latar Utama')
+                                        ->hex()
+                                        ->helperText(fn (Get $get) => 'Bawaan tema: ' . (Invitation::THEME_COLORS[$get('theme')]['bg'] ?? '-')),
+                                    Forms\Components\ColorPicker::make('custom_settings.accent_color')
+                                        ->label('Warna Aksen (tombol, ornamen)')
+                                        ->hex()
+                                        ->helperText(fn (Get $get) => 'Bawaan tema: ' . (Invitation::THEME_COLORS[$get('theme')]['accent'] ?? '-')),
+                                    Forms\Components\ColorPicker::make('custom_settings.text_color')
+                                        ->label('Warna Teks')
+                                        ->hex()
+                                        ->helperText(fn (Get $get) => 'Bawaan tema: ' . (Invitation::THEME_COLORS[$get('theme')]['text'] ?? '-')),
+                                ])
+                                ->columns(3),
+
+                            Forms\Components\Section::make('Tipografi')
+                                ->schema([
+                                    Forms\Components\Select::make('custom_settings.font_pair')
+                                        ->label('Pasangan Font (Judul Serif + Teks Sans)')
+                                        ->options(collect(Invitation::FONT_PAIRS)->map(fn (array $f) => $f['label'])->all())
+                                        ->placeholder('Ikuti bawaan tema')
+                                        ->native(false)
+                                        ->helperText(fn (Get $get) => 'Bawaan tema: ' . (Invitation::FONT_PAIRS[Invitation::THEME_FONTS[$get('theme')] ?? 'bodoni-jost']['label'] ?? '-')),
+                                ]),
+
+                            Forms\Components\Section::make('Tampilkan / Sembunyikan Section')
+                                ->description('Section yang dimatikan tidak muncul di halaman undangan tamu.')
+                                ->schema(
+                                    collect(Invitation::TOGGLEABLE_SECTIONS)
+                                        ->map(fn (string $label, string $key) => Forms\Components\Toggle::make('custom_settings.' . $key)
+                                            ->label($label)
+                                            ->default(true)
+                                            ->formatStateUsing(fn ($state) => $state === null ? true : (bool) $state)
+                                            ->inline(false))
+                                        ->values()
+                                        ->all()
+                                )
+                                ->columns(3),
+                        ]),
                 ]),
         ]);
     }
@@ -346,6 +396,8 @@ class InvitationResource extends Resource
                     ->color(fn (?string $state) => match ($state) {
                         'monochrome-editorial' => 'gray',
                         'classic-islamic' => 'success',
+                        'sage-botanical' => 'info',
+                        'royal-gold' => 'primary',
                         default => 'warning',
                     }),
 
