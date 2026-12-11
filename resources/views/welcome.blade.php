@@ -173,17 +173,30 @@
         }
     }
 
-    /* ---------------- Data Vendor Rekanan dari CMS (/admin -> Vendors) ---------------- */
+    /* ---------------- Data Vendor Rekanan / Endorsement dari CMS (/admin -> Vendors) ---------------- */
     $vendorCategoriesList = [
-        ['key' => 'Venue',                  'title' => 'Venue',                  'desc' => 'Gedung, hotel, hingga venue outdoor yang sesuai skala acara.'],
-        ['key' => 'Dekorasi & Floral',      'title' => 'Dekorasi & Floral',      'desc' => 'Penataan panggung, pelaminan, dan rangkaian bunga.'],
-        ['key' => 'Katering',               'title' => 'Katering',               'desc' => 'Pilihan menu dan layanan prasmanan maupun gubukan.'],
-        ['key' => 'Fotografi & Videografi', 'title' => 'Fotografi & Videografi', 'desc' => 'Dokumentasi momen dari persiapan hingga resepsi.'],
-        ['key' => 'Rias & Busana',          'title' => 'Rias & Busana',          'desc' => 'MUA, hairdo, busana pengantin, dan keluarga.'],
-        ['key' => 'Hiburan & Musik',        'title' => 'Hiburan & Musik',        'desc' => 'Band, akustik, MC, dan pengisi acara.'],
-        ['key' => 'Undangan & Suvenir',     'title' => 'Undangan & Suvenir',     'desc' => 'Undangan cetak maupun digital, serta suvenir tamu.'],
-        ['key' => 'Sound, Lighting & Stage','title' => 'Sound, Lighting & Stage','desc' => 'Tata suara, cahaya, dan konstruksi panggung.'],
+        ['key' => 'venue',    'title' => 'Venue',                   'desc' => 'Gedung, hotel, hingga venue outdoor yang sesuai skala acara.'],
+        ['key' => 'dekorasi', 'title' => 'Dekorasi & Floral',       'desc' => 'Penataan panggung, pelaminan, dan rangkaian bunga.'],
+        ['key' => 'katering', 'title' => 'Katering',                'desc' => 'Pilihan menu dan layanan prasmanan maupun gubukan.'],
+        ['key' => 'foto',     'title' => 'Fotografi & Videografi',  'desc' => 'Dokumentasi momen dari persiapan hingga resepsi.'],
+        ['key' => 'rias',     'title' => 'Rias & Busana',           'desc' => 'MUA, hairdo, busana pengantin, dan keluarga.'],
+        ['key' => 'hiburan',  'title' => 'Hiburan & Musik',         'desc' => 'Band, akustik, MC, dan pengisi acara.'],
+        ['key' => 'undangan', 'title' => 'Undangan & Suvenir',      'desc' => 'Undangan cetak maupun digital, serta suvenir tamu.'],
+        ['key' => 'sound',    'title' => 'Sound, Lighting & Stage', 'desc' => 'Tata suara, cahaya, dan konstruksi panggung.'],
     ];
+
+    $normalizeVendorCat = function (?string $rawCat): string {
+        $c = strtolower(trim((string) $rawCat));
+        if (str_contains($c, 'venue') || str_contains($c, 'gedung')) return 'venue';
+        if (str_contains($c, 'dekor')) return 'dekorasi';
+        if (str_contains($c, 'kater') || str_contains($c, 'cater')) return 'katering';
+        if (str_contains($c, 'foto') || str_contains($c, 'video') || str_contains($c, 'dokumen')) return 'foto';
+        if (str_contains($c, 'rias') || str_contains($c, 'busana') || str_contains($c, 'mua') || str_contains($c, 'attire')) return 'rias';
+        if (str_contains($c, 'hibur') || str_contains($c, 'musik') || str_contains($c, 'mc') || str_contains($c, 'band')) return 'hiburan';
+        if (str_contains($c, 'undang') || str_contains($c, 'suvenir') || str_contains($c, 'souvenir')) return 'undangan';
+        if (str_contains($c, 'sound') || str_contains($c, 'light') || str_contains($c, 'stage')) return 'sound';
+        return $c;
+    };
 
     $vendorsData = collect();
     if (class_exists(\App\Models\Vendor::class)) {
@@ -191,26 +204,34 @@
         if (\Illuminate\Support\Facades\Schema::hasColumn('vendors', 'is_active')) {
             $vendorQuery->where('is_active', true);
         }
-        $vendorsData = $vendorQuery->get()->map(function ($v) {
-            $photos = is_array($v->portfolio_photos) ? $v->portfolio_photos : (json_decode((string) $v->portfolio_photos, true) ?: []);
-            $photoUrls = collect($photos)->filter()->map(function ($path) {
-                if (\Illuminate\Support\Str::startsWith($path, ['http://', 'https://'])) return $path;
+        $vendorsData = $vendorQuery->get()->map(function ($v) use ($normalizeVendorCat) {
+            $rawPhotos = $v->portfolio_photos ?? $v->photos ?? $v->gallery ?? [];
+            if (is_string($rawPhotos)) {
+                $rawPhotos = json_decode($rawPhotos, true) ?: [];
+            }
+
+            $photoUrls = collect($rawPhotos)->filter()->map(function ($path) {
+                if (\Illuminate\Support\Str::startsWith($path, ['http://', 'https://', '/storage/'])) return $path;
                 return asset('storage/' . ltrim($path, '/'));
             })->values()->all();
 
+            $rawLogo = $v->logo ?? $v->image ?? $v->cover ?? null;
             $logoUrl = null;
-            if (!empty($v->logo)) {
-                $logoUrl = \Illuminate\Support\Str::startsWith($v->logo, ['http://', 'https://'])
-                    ? $v->logo
-                    : asset('storage/' . ltrim($v->logo, '/'));
+            if (!empty($rawLogo)) {
+                $logoUrl = \Illuminate\Support\Str::startsWith($rawLogo, ['http://', 'https://', '/storage/'])
+                    ? $rawLogo
+                    : asset('storage/' . ltrim($rawLogo, '/'));
             }
+
+            $rawCat = (string) ($v->category ?? '');
 
             return [
                 'id'            => $v->id,
-                'name'          => $v->name,
-                'category'      => $v->category,
-                'description'   => $v->description,
-                'instagram_url' => $v->instagram_url,
+                'name'          => $v->name ?? 'Vendor Partner',
+                'category'      => $rawCat,
+                'category_key'  => $normalizeVendorCat($rawCat),
+                'description'   => $v->description ?? $v->notes ?? '',
+                'instagram_url' => $v->instagram_url ?? $v->instagram ?? $v->website ?? null,
                 'logo'          => $logoUrl,
                 'photos'        => $photoUrls,
             ];
@@ -443,7 +464,7 @@
 </div>
 
 {{-- =====================================================================
-     02 — VENDOR REKANAN (TANPA ICON — TEKS SAJA + POPUP PARTNER & GALERI)
+     02 — VENDOR REKANAN / ENDORSED DIRECTORY (TANPA ICON — TEKS SAJA)
 ===================================================================== --}}
 <section id="vendor" data-surface="light" class="py-24 md:py-36 bg-mist">
     <div class="max-w-7xl mx-auto px-6 lg:px-10">
@@ -453,17 +474,18 @@
                 <h2 class="font-serif text-5xl md:text-7xl leading-[1.02] mt-5">Dirangkai oleh <em class="italic">tangan-tangan</em> terbaik</h2>
             </div>
             <p class="md:col-span-5 text-neutral-600 leading-relaxed font-light">
-                Klik salah satu kategori di bawah untuk melihat daftar vendor rekanan beserta foto-foto hasil kerja sama bersama Bacirita Wedding.
+                Klik salah satu kategori di bawah untuk melihat direktori vendor terkurasi yang direkomendasikan oleh Bacirita Wedding.
             </p>
         </div>
 
         <div class="mt-16 grid grid-cols-2 md:grid-cols-4 border-t border-l border-neutral-300 bg-white">
             @foreach ($vendorCategoriesList as $vCat)
                 @php
-                    $partnerCount = $vendorsData->where('category', $vCat['key'])->count();
+                    $partnerCount = $vendorsData->where('category_key', $vCat['key'])->count();
                 @endphp
                 <button type="button"
                         data-open-vendor-cat="{{ $vCat['key'] }}"
+                        data-open-vendor-title="{{ $vCat['title'] }}"
                         class="group text-left border-r border-b border-neutral-300 p-6 md:p-8 min-h-[210px] md:min-h-[240px] flex flex-col justify-between hover:bg-black hover:text-white transition-colors duration-300 focus:outline-none">
                     <div class="w-full flex items-center justify-between gap-2">
                         <span class="eyebrow text-neutral-400 group-hover:text-white/60">{{ sprintf('%02d', $loop->iteration) }}</span>
@@ -770,7 +792,7 @@
 </footer>
 
 {{-- =====================================================================
-     MODAL POP-UP: VENDOR REKANAN & GALERI HASIL KERJA SAMA (TANPA ICON)
+     MODAL POP-UP: ETALASE VENDOR ENDORSEMENT (TANPA TOMBOL WA)
 ===================================================================== --}}
 <div id="vendorPartnerModal" class="hidden fixed inset-0 z-[85] bg-black/75 backdrop-blur-sm overflow-y-auto p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="vendorModalTitle">
     <div class="max-w-5xl mx-auto bg-white text-black border border-black shadow-2xl my-6">
@@ -784,8 +806,8 @@
             </button>
         </div>
 
-        <div id="vendorModalBody" class="p-6 sm:p-10 space-y-10">
-            {{-- Diisi dinamis oleh JavaScript --}}
+        <div id="vendorModalBody" class="p-6 sm:p-10 space-y-8">
+            {{-- Diisi dinamis oleh JavaScript dari database CMS --}}
         </div>
     </div>
 </div>
@@ -925,7 +947,7 @@
         return `https://wa.me/${WA.number}?text=${encodeURIComponent(text)}`;
     };
 
-    /* ---------------- Auto-Crop & Zoom Favicon Tab Browser Agar Lebih Besar & Eye-Catching ---------------- */
+    /* ---------------- Auto-Crop & Zoom Favicon Tab Browser ---------------- */
     const enhanceFavicon = () => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -1023,7 +1045,7 @@
         $$('a', mobileMenu).forEach(a => a.addEventListener('click', closeMobileMenu));
     }
 
-    /* ---------------- Pop-Up Vendor Rekanan & Foto Kerja Sama ---------------- */
+    /* ---------------- Pop-Up Etalase Vendor Rekanan / Endorsement (Database CMS) ---------------- */
     const vendorModal = $('#vendorPartnerModal');
     const vendorModalTitle = $('#vendorModalTitle');
     const vendorModalBody = $('#vendorModalBody');
@@ -1035,60 +1057,77 @@
         lockScroll(false);
     };
 
-    const openVendorCategory = (categoryName) => {
+    const openVendorCategory = (categoryKey, categoryTitle) => {
         if (!vendorModal || !vendorModalBody) return;
-        vendorModalTitle.textContent = categoryName;
+        const displayTitle = categoryTitle || categoryKey;
+        vendorModalTitle.textContent = displayTitle;
 
-        const list = VENDORS.filter(v => (v.category || '').toLowerCase() === categoryName.toLowerCase());
+        const list = VENDORS.filter(v => (v.category_key || '').toLowerCase() === categoryKey.toLowerCase());
         vendorModalBody.replaceChildren();
+
+        // Header Banner Etalase Endorsement
+        const banner = document.createElement('div');
+        banner.className = 'bg-mist border border-neutral-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+        banner.innerHTML = `
+            <p class="eyebrow !text-[10px] text-neutral-600">Curated &amp; Endorsed Vendor Directory</p>
+            <p class="text-xs text-neutral-500">Rekomendasi vendor terkurasi oleh Bacirita Wedding</p>
+        `;
+        vendorModalBody.appendChild(banner);
 
         if (!list.length) {
             const emptyWrap = document.createElement('div');
-            emptyWrap.className = 'py-10 text-center space-y-5';
+            emptyWrap.className = 'py-14 px-6 text-center border border-dashed border-neutral-300 space-y-3';
             emptyWrap.innerHTML = `
-                <p class="font-serif text-2xl">Daftar partner kategori ${categoryName} sedang diperbarui.</p>
-                <p class="text-sm text-neutral-600 max-w-md mx-auto">Hubungi tim Bacirita Wedding untuk mendapatkan rekomendasi vendor ${categoryName} terbaik sesuai konsep dan anggaran acara Anda.</p>
+                <p class="eyebrow !text-[10px] text-neutral-400">Official Partner Slot</p>
+                <p class="font-serif text-2xl sm:text-3xl">Etalase Partner ${displayTitle}</p>
+                <p class="text-sm text-neutral-600 max-w-md mx-auto font-light leading-relaxed">
+                    Daftar vendor terkurasi dan partner resmi untuk kategori ${displayTitle} akan segera ditampilkan di papan rekomendasi ini.
+                </p>
             `;
-            const consultUrl = waUrl(`Halo Bacirita Wedding, boleh minta rekomendasi vendor rekanan untuk kategori ${categoryName}?`);
-            if (consultUrl) {
-                const cta = document.createElement('a');
-                cta.href = consultUrl;
-                cta.target = '_blank';
-                cta.rel = 'noopener';
-                cta.className = 'btn btn-dark mt-2';
-                cta.textContent = 'Tanya Rekomendasi via WhatsApp';
-                emptyWrap.appendChild(cta);
-            }
             vendorModalBody.appendChild(emptyWrap);
         } else {
-            list.forEach((v, idx) => {
-                const card = document.createElement('div');
-                card.className = (idx > 0 ? 'pt-10 border-t border-neutral-200 ' : '') + 'space-y-6';
+            list.forEach((v) => {
+                const card = document.createElement('article');
+                card.className = 'border border-neutral-300 bg-white p-6 sm:p-8 space-y-6 transition hover:border-black';
 
                 const header = document.createElement('div');
-                header.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+                header.className = 'flex flex-col sm:flex-row sm:items-start justify-between gap-5';
 
                 const infoWrap = document.createElement('div');
-                infoWrap.className = 'flex items-center gap-4';
+                infoWrap.className = 'flex items-start gap-4 sm:gap-5';
+
                 if (v.logo) {
                     const logoImg = document.createElement('img');
                     logoImg.src = v.logo;
                     logoImg.alt = v.name;
-                    logoImg.className = 'w-14 h-14 object-contain border border-neutral-200 p-1.5 bg-white shrink-0';
+                    logoImg.className = 'w-16 h-16 sm:w-20 sm:h-20 object-contain border border-neutral-200 p-2 bg-white shrink-0';
                     infoWrap.appendChild(logoImg);
+                } else {
+                    const monogram = document.createElement('div');
+                    monogram.className = 'w-16 h-16 sm:w-20 sm:h-20 border border-black bg-black text-white flex items-center justify-center font-serif text-2xl shrink-0';
+                    monogram.textContent = (v.name || 'V').charAt(0).toUpperCase();
+                    infoWrap.appendChild(monogram);
                 }
+
                 const titleBox = document.createElement('div');
+
+                const badge = document.createElement('span');
+                badge.className = 'inline-block bg-black text-white text-[9px] tracking-[.22em] uppercase px-2.5 py-1 mb-2.5';
+                badge.textContent = 'Endorsed Partner';
+                titleBox.appendChild(badge);
+
                 const nameEl = document.createElement('h4');
-                nameEl.className = 'font-serif text-2xl sm:text-3xl';
+                nameEl.className = 'font-serif text-2xl sm:text-3xl leading-tight';
                 nameEl.textContent = v.name;
                 titleBox.appendChild(nameEl);
 
                 if (v.description) {
                     const descEl = document.createElement('p');
-                    descEl.className = 'text-sm text-neutral-600 font-light mt-1 max-w-2xl';
+                    descEl.className = 'text-sm text-neutral-600 font-light mt-2 leading-relaxed max-w-2xl';
                     descEl.textContent = v.description;
                     titleBox.appendChild(descEl);
                 }
+
                 infoWrap.appendChild(titleBox);
                 header.appendChild(infoWrap);
 
@@ -1097,14 +1136,22 @@
                     igLink.href = v.instagram_url;
                     igLink.target = '_blank';
                     igLink.rel = 'noopener';
-                    igLink.className = 'eyebrow !text-[10px] px-4 py-2.5 border border-black hover:bg-black hover:text-white transition shrink-0 self-start sm:self-center';
-                    igLink.textContent = 'Instagram Partner';
+                    igLink.className = 'eyebrow !text-[10px] px-4 py-3 border border-black hover:bg-black hover:text-white transition shrink-0 self-start';
+                    igLink.textContent = 'Kunjungi Profil Vendor';
                     header.appendChild(igLink);
                 }
 
                 card.appendChild(header);
 
                 if (Array.isArray(v.photos) && v.photos.length > 0) {
+                    const galleryWrap = document.createElement('div');
+                    galleryWrap.className = 'pt-4 border-t border-neutral-200 space-y-3';
+
+                    const galleryLabel = document.createElement('p');
+                    galleryLabel.className = 'eyebrow !text-[10px] text-neutral-500';
+                    galleryLabel.textContent = `Portofolio & Hasil Karya (${v.photos.length} Foto)`;
+                    galleryWrap.appendChild(galleryLabel);
+
                     const grid = document.createElement('div');
                     grid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3';
                     v.photos.forEach((src, pIdx) => {
@@ -1116,17 +1163,13 @@
                         const img = document.createElement('img');
                         img.src = src;
                         img.loading = 'lazy';
-                        img.alt = `${v.name} — Hasil Kerja Sama ${pIdx + 1}`;
+                        img.alt = `${v.name} — Portofolio ${pIdx + 1}`;
                         img.className = 'w-full h-full object-cover hover:scale-105 transition duration-500';
                         a.appendChild(img);
                         grid.appendChild(a);
                     });
-                    card.appendChild(grid);
-                } else {
-                    const noPhoto = document.createElement('p');
-                    noPhoto.className = 'text-xs text-neutral-400 italic';
-                    noPhoto.textContent = 'Foto dokumentasi kolaborasi akan segera ditambahkan.';
-                    card.appendChild(noPhoto);
+                    galleryWrap.appendChild(grid);
+                    card.appendChild(galleryWrap);
                 }
 
                 vendorModalBody.appendChild(card);
@@ -1139,7 +1182,7 @@
     };
 
     $$('[data-open-vendor-cat]').forEach(btn => {
-        btn.addEventListener('click', () => openVendorCategory(btn.dataset.openVendorCat));
+        btn.addEventListener('click', () => openVendorCategory(btn.dataset.openVendorCat, btn.dataset.openVendorTitle));
     });
     if (closeVendorModalBtn) closeVendorModalBtn.addEventListener('click', closeVendorModal);
     if (vendorModal) {
