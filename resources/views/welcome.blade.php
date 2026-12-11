@@ -13,13 +13,15 @@
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#000000">
 
-    {{-- Favicon & Apple Touch Icon (Logo BW) --}}
-    <link rel="icon" type="image/png" href="{{ asset('logo-bw.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('logo-bw.png') }}">
+    {{-- Favicon Multi-Ukuran (Logo BW) --}}
+    <link id="dynamicFavicon" rel="icon" type="image/png" sizes="192x192" href="{{ asset('logo-bw.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('logo-bw.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('logo-bw.png') }}">
 
+    {{-- Google Fonts Gratis & Profesional: Playfair Display + Plus Jakarta Sans --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -27,8 +29,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        serif: ['"Bodoni Moda"', 'Georgia', 'serif'],
-                        sans: ['Jost', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
                     },
                     colors: {
                         ink: '#000000',
@@ -40,13 +42,12 @@
         };
     </script>
 
-    {{-- Muat Alpine.js & helper modal dari partial head --}}
     @includeIf('partials.bacirita.head')
 
     <style>
-        body { font-family: 'Jost', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-        .font-serif { font-feature-settings: "liga" 1, "dlig" 1; }
-        section[id] { scroll-margin-top: 76px; }
+        body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        .font-serif { font-family: 'Playfair Display', Georgia, serif; font-feature-settings: "liga" 1, "dlig" 1; }
+        section[id], div[id] { scroll-margin-top: 88px; }
         [x-cloak] { display: none !important; }
 
         /* Preloader Logo BW Besar & Presisi Center */
@@ -65,9 +66,7 @@
             pointer-events: none !important;
         }
 
-        /* Navbar Adaptif Kontras (Tidak Transparan):
-           - Di atas section gelap (data-surface="dark") -> Navbar Putih, Teks Hitam
-           - Di atas section terang (data-surface="light") -> Navbar Hitam, Teks Putih */
+        /* Navbar Adaptif Kontras (Tidak Transparan) */
         #navbar {
             transition: background-color .3s ease, color .3s ease, border-color .3s ease;
             border-bottom: 1px solid rgba(0, 0, 0, .08);
@@ -90,15 +89,15 @@
         .nav-link:hover::after { width: 100%; }
 
         /* Eyebrow / label editorial */
-        .eyebrow { font-size: 11px; letter-spacing: .32em; text-transform: uppercase; }
+        .eyebrow { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; font-weight: 500; }
 
         /* Chip filter */
-        .chip { border: 1px solid #000; padding: .55rem 1.1rem; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; transition: all .25s ease; background: #fff; color: #000; }
+        .chip { border: 1px solid #000; padding: .55rem 1.1rem; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; font-weight: 500; transition: all .25s ease; background: #fff; color: #000; }
         .chip:hover { background: #F5F5F5; }
         .chip.is-active { background: #000; color: #fff; }
 
         /* Tombol */
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; padding: 1rem 1.75rem; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; transition: all .3s ease; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; padding: 1rem 1.75rem; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; font-weight: 600; transition: all .3s ease; }
         .btn-dark { background: #000; color: #fff; border: 1px solid #000; }
         .btn-dark:hover { background: #fff; color: #000; }
         .btn-outline { background: transparent; color: #000; border: 1px solid #000; }
@@ -138,7 +137,7 @@
 </head>
 
 @php
-    /* ---------------- Data dari HomeController & Model Baru (dengan fallback aman) ---------------- */
+    /* ---------------- Data dari HomeController & Model Baru ---------------- */
     $setting             = $setting ?? null;
     $portfolioItems      = collect($portfolioItems ?? []);
     $portfolioCategories = collect($portfolioCategories ?? []);
@@ -174,6 +173,50 @@
         }
     }
 
+    /* ---------------- Data Vendor Rekanan dari CMS (/admin -> Vendors) ---------------- */
+    $vendorCategoriesList = [
+        ['key' => 'Venue',                  'title' => 'Venue',                  'desc' => 'Gedung, hotel, hingga venue outdoor yang sesuai skala acara.'],
+        ['key' => 'Dekorasi & Floral',      'title' => 'Dekorasi & Floral',      'desc' => 'Penataan panggung, pelaminan, dan rangkaian bunga.'],
+        ['key' => 'Katering',               'title' => 'Katering',               'desc' => 'Pilihan menu dan layanan prasmanan maupun gubukan.'],
+        ['key' => 'Fotografi & Videografi', 'title' => 'Fotografi & Videografi', 'desc' => 'Dokumentasi momen dari persiapan hingga resepsi.'],
+        ['key' => 'Rias & Busana',          'title' => 'Rias & Busana',          'desc' => 'MUA, hairdo, busana pengantin, dan keluarga.'],
+        ['key' => 'Hiburan & Musik',        'title' => 'Hiburan & Musik',        'desc' => 'Band, akustik, MC, dan pengisi acara.'],
+        ['key' => 'Undangan & Suvenir',     'title' => 'Undangan & Suvenir',     'desc' => 'Undangan cetak maupun digital, serta suvenir tamu.'],
+        ['key' => 'Sound, Lighting & Stage','title' => 'Sound, Lighting & Stage','desc' => 'Tata suara, cahaya, dan konstruksi panggung.'],
+    ];
+
+    $vendorsData = collect();
+    if (class_exists(\App\Models\Vendor::class)) {
+        $vendorQuery = \App\Models\Vendor::query();
+        if (\Illuminate\Support\Facades\Schema::hasColumn('vendors', 'is_active')) {
+            $vendorQuery->where('is_active', true);
+        }
+        $vendorsData = $vendorQuery->get()->map(function ($v) {
+            $photos = is_array($v->portfolio_photos) ? $v->portfolio_photos : (json_decode((string) $v->portfolio_photos, true) ?: []);
+            $photoUrls = collect($photos)->filter()->map(function ($path) {
+                if (\Illuminate\Support\Str::startsWith($path, ['http://', 'https://'])) return $path;
+                return asset('storage/' . ltrim($path, '/'));
+            })->values()->all();
+
+            $logoUrl = null;
+            if (!empty($v->logo)) {
+                $logoUrl = \Illuminate\Support\Str::startsWith($v->logo, ['http://', 'https://'])
+                    ? $v->logo
+                    : asset('storage/' . ltrim($v->logo, '/'));
+            }
+
+            return [
+                'id'            => $v->id,
+                'name'          => $v->name,
+                'category'      => $v->category,
+                'description'   => $v->description,
+                'instagram_url' => $v->instagram_url,
+                'logo'          => $logoUrl,
+                'photos'        => $photoUrls,
+            ];
+        })->values();
+    }
+
     /* ---------------- Pengaturan WhatsApp (dari CMS /admin) ---------------- */
     $waNumber         = $setting?->formatted_whatsapp;
     $waEnabled        = (bool) ($setting?->is_whatsapp_active && $waNumber);
@@ -193,7 +236,7 @@
             ? route('inquiries.store')
             : (\Illuminate\Support\Facades\Route::has('inquiry.store') ? route('inquiry.store') : url('/inquiry')));
 
-    /* Strip Instagram: ambil foto dari portofolio */
+    /* Strip Instagram */
     $instagramPhotos = $portfolioItems
         ->flatMap(fn ($p) => array_filter(array_merge([$p['cover']], $p['gallery'])))
         ->unique()
@@ -230,15 +273,15 @@
 </div>
 
 {{-- =====================================================================
-     NAVBAR SOLID ADAPTIF (KONTRAS DENGAN BACKGROUND SECTION)
+     NAVBAR SOLID ADAPTIF DENGAN LOGO LEBIH BESAR
 ===================================================================== --}}
 <header id="navbar" class="fixed inset-x-0 top-0 z-50 nav-on-dark">
-    <div class="max-w-7xl mx-auto px-6 lg:px-10 h-[76px] flex items-center justify-between">
-        <a href="#beranda" class="flex items-center gap-3" aria-label="Bacirita Wedding — Beranda">
-            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="nav-brand-logo h-10 sm:h-11 w-auto object-contain transition duration-300">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 h-[88px] flex items-center justify-between">
+        <a href="#beranda" class="flex items-center gap-3 shrink-0" aria-label="Bacirita Wedding — Beranda">
+            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="nav-brand-logo h-14 sm:h-16 w-auto object-contain transition duration-300">
         </a>
 
-        <nav class="hidden lg:flex items-center gap-7 text-[11px] tracking-[.24em] uppercase" aria-label="Navigasi utama">
+        <nav class="hidden lg:flex items-center gap-7 text-[11px] tracking-[.22em] uppercase font-medium" aria-label="Navigasi utama">
             <a href="#tentang" class="nav-link" data-open-about>Tentang</a>
 
             {{-- Menu Cerita + Submenu Galeri Bacirita Wedding (BTS) --}}
@@ -266,7 +309,7 @@
 
             @if ($waEnabled)
                 <a href="{{ $waLink }}" target="_blank" rel="noopener"
-                   class="inline-flex items-center gap-2 px-5 py-3 text-[11px] tracking-[.24em] uppercase border border-current hover:opacity-75 transition">
+                   class="inline-flex items-center gap-2 px-5 py-3 text-[11px] tracking-[.22em] uppercase border border-current hover:opacity-75 transition">
                     {!! $waIcon !!} Konsultasi
                 </a>
             @endif
@@ -279,8 +322,8 @@
 
     {{-- Menu mobile --}}
     <div id="mobileMenu" class="hidden lg:hidden fixed inset-0 bg-black text-white z-50 overflow-y-auto">
-        <div class="h-[76px] px-6 flex items-center justify-between border-b border-white/15">
-            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-10 w-auto object-contain invert brightness-200">
+        <div class="h-[88px] px-6 flex items-center justify-between border-b border-white/15">
+            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-14 w-auto object-contain invert brightness-200">
             <button type="button" class="p-2 -mr-2" data-toggle-menu aria-label="Tutup menu">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
@@ -307,7 +350,7 @@
 {{-- =====================================================================
      HERO FULLSCREEN (BACKGROUND GELAP -> NAVBAR PUTIH)
 ===================================================================== --}}
-<section id="beranda" data-surface="dark" class="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-black text-white pt-[76px]">
+<section id="beranda" data-surface="dark" class="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-black text-white pt-[88px]">
     @includeIf('partials.bacirita.hero')
 
     @if (!view()->exists('partials.bacirita.hero'))
@@ -400,11 +443,49 @@
 </div>
 
 {{-- =====================================================================
-     02 — VENDOR REKANAN (KLIK KATEGORI -> POPUP PARTNER & GALERI KERJA SAMA)
+     02 — VENDOR REKANAN (TANPA ICON — TEKS SAJA + POPUP PARTNER & GALERI)
 ===================================================================== --}}
-<div data-surface="light">
-    @includeIf('partials.bacirita.vendor-section')
-</div>
+<section id="vendor" data-surface="light" class="py-24 md:py-36 bg-mist">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+        <div class="grid md:grid-cols-12 gap-8 items-end">
+            <div class="md:col-span-7">
+                <p class="eyebrow text-neutral-500">02 — Vendor Rekanan</p>
+                <h2 class="font-serif text-5xl md:text-7xl leading-[1.02] mt-5">Dirangkai oleh <em class="italic">tangan-tangan</em> terbaik</h2>
+            </div>
+            <p class="md:col-span-5 text-neutral-600 leading-relaxed font-light">
+                Klik salah satu kategori di bawah untuk melihat daftar vendor rekanan beserta foto-foto hasil kerja sama bersama Bacirita Wedding.
+            </p>
+        </div>
+
+        <div class="mt-16 grid grid-cols-2 md:grid-cols-4 border-t border-l border-neutral-300 bg-white">
+            @foreach ($vendorCategoriesList as $vCat)
+                @php
+                    $partnerCount = $vendorsData->where('category', $vCat['key'])->count();
+                @endphp
+                <button type="button"
+                        data-open-vendor-cat="{{ $vCat['key'] }}"
+                        class="group text-left border-r border-b border-neutral-300 p-6 md:p-8 min-h-[210px] md:min-h-[240px] flex flex-col justify-between hover:bg-black hover:text-white transition-colors duration-300 focus:outline-none">
+                    <div class="w-full flex items-center justify-between gap-2">
+                        <span class="eyebrow text-neutral-400 group-hover:text-white/60">{{ sprintf('%02d', $loop->iteration) }}</span>
+                        @if ($partnerCount > 0)
+                            <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 border border-neutral-300 group-hover:border-white/40">
+                                {{ $partnerCount }} Partner
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="mt-6">
+                        <h3 class="font-serif text-xl md:text-2xl leading-tight">{{ $vCat['title'] }}</h3>
+                        <p class="mt-3 text-sm font-light text-neutral-500 group-hover:text-white/75 leading-relaxed">{{ $vCat['desc'] }}</p>
+                        <p class="mt-5 eyebrow !text-[10px] underline underline-offset-4 opacity-75 group-hover:opacity-100">
+                            Lihat Partner
+                        </p>
+                    </div>
+                </button>
+            @endforeach
+        </div>
+    </div>
+</section>
 
 {{-- =====================================================================
      03 — KALENDER KETERSEDIAAN TANGGAL (MAKSIMAL 2 KLIEN PER HARI)
@@ -652,7 +733,7 @@
 <footer class="bg-black text-white">
     <div class="max-w-7xl mx-auto px-6 lg:px-10 py-20 grid md:grid-cols-12 gap-12">
         <div class="md:col-span-5">
-            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-12 w-auto object-contain invert brightness-200">
+            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-14 w-auto object-contain invert brightness-200">
             <p class="mt-8 text-white/60 font-light leading-relaxed max-w-sm">Setiap cinta punya cerita. Mari bacirita.</p>
         </div>
         <div class="md:col-span-3">
@@ -689,9 +770,25 @@
 </footer>
 
 {{-- =====================================================================
-     MODAL POP-UP: VENDOR REKANAN & HASIL KERJA SAMA
+     MODAL POP-UP: VENDOR REKANAN & GALERI HASIL KERJA SAMA (TANPA ICON)
 ===================================================================== --}}
-@includeIf('partials.bacirita.vendor-modal')
+<div id="vendorPartnerModal" class="hidden fixed inset-0 z-[85] bg-black/75 backdrop-blur-sm overflow-y-auto p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="vendorModalTitle">
+    <div class="max-w-5xl mx-auto bg-white text-black border border-black shadow-2xl my-6">
+        <div class="sticky top-0 z-10 bg-white border-b border-neutral-200 px-6 sm:px-10 py-5 flex items-center justify-between gap-4">
+            <div>
+                <p class="eyebrow text-neutral-500">Vendor Rekanan Bacirita Wedding</p>
+                <h3 id="vendorModalTitle" class="font-serif text-2xl sm:text-4xl mt-1">Kategori Vendor</h3>
+            </div>
+            <button type="button" id="closeVendorModal" class="eyebrow px-4 py-2 border border-black hover:bg-black hover:text-white transition">
+                Tutup
+            </button>
+        </div>
+
+        <div id="vendorModalBody" class="p-6 sm:p-10 space-y-10">
+            {{-- Diisi dinamis oleh JavaScript --}}
+        </div>
+    </div>
+</div>
 
 {{-- =====================================================================
      MODAL KONFIRMASI BERHASIL HOLD TANGGAL
@@ -703,8 +800,8 @@
 ===================================================================== --}}
 <div id="tentang" class="hidden fixed inset-0 z-[70] bg-white overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
     <div class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-neutral-200">
-        <div class="max-w-7xl mx-auto px-6 lg:px-10 h-[76px] flex items-center justify-between">
-            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-10 w-auto object-contain">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 h-[88px] flex items-center justify-between">
+            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-14 w-auto object-contain">
             <button type="button" class="eyebrow flex items-center gap-3 hover:opacity-60" data-close-about>Tutup <span class="text-lg leading-none" aria-hidden="true">✕</span></button>
         </div>
     </div>
@@ -748,7 +845,7 @@
 ===================================================================== --}}
 <div id="storyModal" class="hidden fixed inset-0 z-[80] bg-white overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
     <div class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-neutral-200">
-        <div class="max-w-6xl mx-auto px-6 lg:px-10 h-[76px] flex items-center justify-between gap-6">
+        <div class="max-w-6xl mx-auto px-6 lg:px-10 h-[88px] flex items-center justify-between gap-6">
             <p id="storyCategory" class="eyebrow text-neutral-500 truncate"></p>
             <button type="button" class="eyebrow flex items-center gap-3 hover:opacity-60 shrink-0" data-close-story>Tutup <span class="text-lg leading-none" aria-hidden="true">✕</span></button>
         </div>
@@ -809,6 +906,7 @@
 
     const WA = @json($waConfig);
     const PORTFOLIOS = @json($portfolioItems->values());
+    const VENDORS = @json($vendorsData);
     const SLOT_COUNTS = @json((object) $slotCountMap);
     const MAX_SLOTS = 2;
     const OLD_DATE = @json(old('event_date'));
@@ -826,6 +924,56 @@
         const text = extra ? `${WA.message}\n\n${extra}` : WA.message;
         return `https://wa.me/${WA.number}?text=${encodeURIComponent(text)}`;
     };
+
+    /* ---------------- Auto-Crop & Zoom Favicon Tab Browser Agar Lebih Besar & Eye-Catching ---------------- */
+    const enhanceFavicon = () => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.src = @json(asset('logo-bw.png'));
+        img.onload = () => {
+            try {
+                const temp = document.createElement('canvas');
+                temp.width = img.width;
+                temp.height = img.height;
+                const tCtx = temp.getContext('2d');
+                tCtx.drawImage(img, 0, 0);
+                const data = tCtx.getImageData(0, 0, temp.width, temp.height).data;
+
+                let minX = temp.width, minY = temp.height, maxX = 0, maxY = 0;
+                for (let y = 0; y < temp.height; y++) {
+                    for (let x = 0; x < temp.width; x++) {
+                        const alpha = data[(y * temp.width + x) * 4 + 3];
+                        if (alpha > 20) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+
+                if (maxX > minX && maxY > minY) {
+                    const cropW = maxX - minX;
+                    const cropH = maxY - minY;
+                    const size = Math.max(cropW, cropH);
+                    const out = document.createElement('canvas');
+                    out.width = 192;
+                    out.height = 192;
+                    const oCtx = out.getContext('2d');
+                    const scale = 184 / size;
+                    const drawW = cropW * scale;
+                    const drawH = cropH * scale;
+                    const offsetX = (192 - drawW) / 2;
+                    const offsetY = (192 - drawH) / 2;
+                    oCtx.drawImage(temp, minX, minY, cropW, cropH, offsetX, offsetY, drawW, drawH);
+
+                    const fav = $('#dynamicFavicon');
+                    if (fav) fav.href = out.toDataURL('image/png');
+                }
+            } catch (e) {}
+        };
+    };
+    enhanceFavicon();
 
     /* ---------------- Preloader Logo BW ---------------- */
     const preloader = $('#bwPreloader');
@@ -873,6 +1021,131 @@
     }));
     if (mobileMenu) {
         $$('a', mobileMenu).forEach(a => a.addEventListener('click', closeMobileMenu));
+    }
+
+    /* ---------------- Pop-Up Vendor Rekanan & Foto Kerja Sama ---------------- */
+    const vendorModal = $('#vendorPartnerModal');
+    const vendorModalTitle = $('#vendorModalTitle');
+    const vendorModalBody = $('#vendorModalBody');
+    const closeVendorModalBtn = $('#closeVendorModal');
+
+    const closeVendorModal = () => {
+        if (!vendorModal) return;
+        vendorModal.classList.add('hidden');
+        lockScroll(false);
+    };
+
+    const openVendorCategory = (categoryName) => {
+        if (!vendorModal || !vendorModalBody) return;
+        vendorModalTitle.textContent = categoryName;
+
+        const list = VENDORS.filter(v => (v.category || '').toLowerCase() === categoryName.toLowerCase());
+        vendorModalBody.replaceChildren();
+
+        if (!list.length) {
+            const emptyWrap = document.createElement('div');
+            emptyWrap.className = 'py-10 text-center space-y-5';
+            emptyWrap.innerHTML = `
+                <p class="font-serif text-2xl">Daftar partner kategori ${categoryName} sedang diperbarui.</p>
+                <p class="text-sm text-neutral-600 max-w-md mx-auto">Hubungi tim Bacirita Wedding untuk mendapatkan rekomendasi vendor ${categoryName} terbaik sesuai konsep dan anggaran acara Anda.</p>
+            `;
+            const consultUrl = waUrl(`Halo Bacirita Wedding, boleh minta rekomendasi vendor rekanan untuk kategori ${categoryName}?`);
+            if (consultUrl) {
+                const cta = document.createElement('a');
+                cta.href = consultUrl;
+                cta.target = '_blank';
+                cta.rel = 'noopener';
+                cta.className = 'btn btn-dark mt-2';
+                cta.textContent = 'Tanya Rekomendasi via WhatsApp';
+                emptyWrap.appendChild(cta);
+            }
+            vendorModalBody.appendChild(emptyWrap);
+        } else {
+            list.forEach((v, idx) => {
+                const card = document.createElement('div');
+                card.className = (idx > 0 ? 'pt-10 border-t border-neutral-200 ' : '') + 'space-y-6';
+
+                const header = document.createElement('div');
+                header.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+
+                const infoWrap = document.createElement('div');
+                infoWrap.className = 'flex items-center gap-4';
+                if (v.logo) {
+                    const logoImg = document.createElement('img');
+                    logoImg.src = v.logo;
+                    logoImg.alt = v.name;
+                    logoImg.className = 'w-14 h-14 object-contain border border-neutral-200 p-1.5 bg-white shrink-0';
+                    infoWrap.appendChild(logoImg);
+                }
+                const titleBox = document.createElement('div');
+                const nameEl = document.createElement('h4');
+                nameEl.className = 'font-serif text-2xl sm:text-3xl';
+                nameEl.textContent = v.name;
+                titleBox.appendChild(nameEl);
+
+                if (v.description) {
+                    const descEl = document.createElement('p');
+                    descEl.className = 'text-sm text-neutral-600 font-light mt-1 max-w-2xl';
+                    descEl.textContent = v.description;
+                    titleBox.appendChild(descEl);
+                }
+                infoWrap.appendChild(titleBox);
+                header.appendChild(infoWrap);
+
+                if (v.instagram_url) {
+                    const igLink = document.createElement('a');
+                    igLink.href = v.instagram_url;
+                    igLink.target = '_blank';
+                    igLink.rel = 'noopener';
+                    igLink.className = 'eyebrow !text-[10px] px-4 py-2.5 border border-black hover:bg-black hover:text-white transition shrink-0 self-start sm:self-center';
+                    igLink.textContent = 'Instagram Partner';
+                    header.appendChild(igLink);
+                }
+
+                card.appendChild(header);
+
+                if (Array.isArray(v.photos) && v.photos.length > 0) {
+                    const grid = document.createElement('div');
+                    grid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3';
+                    v.photos.forEach((src, pIdx) => {
+                        const a = document.createElement('a');
+                        a.href = src;
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                        a.className = 'block aspect-[4/3] overflow-hidden bg-mist border border-neutral-200';
+                        const img = document.createElement('img');
+                        img.src = src;
+                        img.loading = 'lazy';
+                        img.alt = `${v.name} — Hasil Kerja Sama ${pIdx + 1}`;
+                        img.className = 'w-full h-full object-cover hover:scale-105 transition duration-500';
+                        a.appendChild(img);
+                        grid.appendChild(a);
+                    });
+                    card.appendChild(grid);
+                } else {
+                    const noPhoto = document.createElement('p');
+                    noPhoto.className = 'text-xs text-neutral-400 italic';
+                    noPhoto.textContent = 'Foto dokumentasi kolaborasi akan segera ditambahkan.';
+                    card.appendChild(noPhoto);
+                }
+
+                vendorModalBody.appendChild(card);
+            });
+        }
+
+        vendorModal.classList.remove('hidden');
+        vendorModal.scrollTop = 0;
+        lockScroll(true);
+    };
+
+    $$('[data-open-vendor-cat]').forEach(btn => {
+        btn.addEventListener('click', () => openVendorCategory(btn.dataset.openVendorCat));
+    });
+    if (closeVendorModalBtn) closeVendorModalBtn.addEventListener('click', closeVendorModal);
+    if (vendorModal) {
+        vendorModal.addEventListener('click', (e) => {
+            if (e.target === vendorModal) closeVendorModal();
+        });
     }
 
     /* ---------------- Modal Tentang ---------------- */
@@ -1139,7 +1412,8 @@
     /* ---------------- Tombol Esc ---------------- */
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        if (story && !story.classList.contains('hidden')) closeStory();
+        if (vendorModal && !vendorModal.classList.contains('hidden')) closeVendorModal();
+        else if (story && !story.classList.contains('hidden')) closeStory();
         else if (about && !about.classList.contains('hidden')) closeAbout();
         else if (mobileMenu && !mobileMenu.classList.contains('hidden')) closeMobileMenu();
     });
