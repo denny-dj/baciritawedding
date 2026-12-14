@@ -17,7 +17,7 @@ class VendorResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
 
-    protected static ?string $navigationGroup = 'Konten Website';
+    protected static ?string $navigationGroup = 'Kemitraan & Tim';
 
     protected static ?string $navigationLabel = 'Vendor Rekanan';
 
@@ -27,7 +27,7 @@ class VendorResource extends Resource
 
     protected static ?string $slug = 'vendor-rekanan';
 
-    protected static ?int $navigationSort = 61;
+    protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
     {

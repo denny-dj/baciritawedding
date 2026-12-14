@@ -17,8 +17,8 @@ class ScheduleResource extends Resource
     protected static ?string $model = Schedule::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
-    protected static ?string $navigationGroup = 'Reservasi';
-    protected static ?string $navigationLabel = 'Kalender Jadwal';
+    protected static ?string $navigationGroup = 'Booking & Klien';
+    protected static ?string $navigationLabel = 'Jadwal & Kalender Acara';
     protected static ?string $modelLabel = 'Jadwal';
     protected static ?string $pluralModelLabel = 'Kalender Jadwal';
     protected static ?int $navigationSort = 2;

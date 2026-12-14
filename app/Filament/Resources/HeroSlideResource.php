@@ -18,7 +18,7 @@ class HeroSlideResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-presentation-chart-bar';
 
-    protected static ?string $navigationGroup = 'Konten Website';
+    protected static ?string $navigationGroup = 'Konten & Etalase';
 
     protected static ?string $navigationLabel = 'Hero / Slideshow';
 
@@ -28,7 +28,7 @@ class HeroSlideResource extends Resource
 
     protected static ?string $slug = 'hero-slides';
 
-    protected static ?int $navigationSort = 59;
+    protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
     {

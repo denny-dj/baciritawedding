@@ -15,11 +15,11 @@ class PackageResource extends Resource
     protected static ?string $model = Package::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-gift';
-    protected static ?string $navigationGroup = 'Konten Website';
-    protected static ?string $navigationLabel = 'Paket Wedding';
+    protected static ?string $navigationGroup = 'Kemitraan & Tim';
+    protected static ?string $navigationLabel = 'Paket Layanan';
     protected static ?string $modelLabel = 'Paket';
     protected static ?string $pluralModelLabel = 'Paket Wedding';
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
     {

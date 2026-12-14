@@ -22,6 +22,7 @@ class InvitationResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-envelope-open';
 
     protected static ?string $navigationLabel = 'Undangan Digital';
+    protected static ?string $navigationGroup = 'Booking & Klien';
 
     protected static ?string $modelLabel = 'Undangan Digital';
 
@@ -31,7 +32,7 @@ class InvitationResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'slug';
 
-    protected static ?int $navigationSort = 50;
+    protected static ?int $navigationSort = 3;
 
     // ==================================================================
     // FORM

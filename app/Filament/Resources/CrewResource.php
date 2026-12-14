@@ -17,9 +17,9 @@ class CrewResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
 
-    protected static ?string $navigationGroup = 'Konten Website';
+    protected static ?string $navigationGroup = 'Kemitraan & Tim';
 
-    protected static ?string $navigationLabel = 'Crew BW';
+    protected static ?string $navigationLabel = 'Tim / Crew BW';
 
     protected static ?string $modelLabel = 'Crew';
 
@@ -27,7 +27,7 @@ class CrewResource extends Resource
 
     protected static ?string $slug = 'crew';
 
-    protected static ?int $navigationSort = 60;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Form $form): Form
     {

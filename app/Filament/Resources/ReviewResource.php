@@ -16,11 +16,11 @@ class ReviewResource extends Resource
     protected static ?string $model = Review::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-left-right';
-    protected static ?string $navigationGroup = 'Konten Website';
-    protected static ?string $navigationLabel = 'Review Sosial Media';
+    protected static ?string $navigationGroup = 'Konten & Etalase';
+    protected static ?string $navigationLabel = 'Ulasan Klien';
     protected static ?string $modelLabel = 'Review';
     protected static ?string $pluralModelLabel = 'Review Klien';
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public static function form(Form $form): Form
     {

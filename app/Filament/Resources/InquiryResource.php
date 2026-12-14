@@ -17,23 +17,28 @@ class InquiryResource extends Resource
     protected static ?string $model = Inquiry::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-inbox-arrow-down';
-    protected static ?string $navigationGroup = 'Reservasi';
-    protected static ?string $navigationLabel = 'Booking Inquiries';
+    protected static ?string $navigationGroup = 'Booking & Klien';
+    protected static ?string $navigationLabel = 'Inquiry Booking Tanggal';
     protected static ?string $modelLabel = 'Inquiry';
     protected static ?string $pluralModelLabel = 'Booking Inquiries';
     protected static ?int $navigationSort = 1;
 
-    /** Badge jumlah inquiry baru di sidebar */
+    /** Badge sidebar: jumlah inquiry "new" + "soft_hold" yang masa hold-nya masih aktif. */
     public static function getNavigationBadge(): ?string
     {
-        $count = static::getModel()::where('status', 'new')->count();
+        $count = \App\Support\AdminDashboard::pendingFollowUpCount();
 
         return $count > 0 ? (string) $count : null;
     }
 
     public static function getNavigationBadgeColor(): ?string
     {
-        return 'warning';
+        return 'primary';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Inquiry baru & soft-hold aktif yang perlu ditindaklanjuti';
     }
 
     public static function form(Form $form): Form

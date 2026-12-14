@@ -15,8 +15,8 @@ class PortfolioResource extends Resource
     protected static ?string $model = Portfolio::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-photo';
-    protected static ?string $navigationGroup = 'Konten Website';
-    protected static ?string $navigationLabel = 'Portofolio & Galeri';
+    protected static ?string $navigationGroup = 'Konten & Etalase';
+    protected static ?string $navigationLabel = 'Cerita Pasangan / Portofolio';
     protected static ?string $modelLabel = 'Portofolio';
     protected static ?string $pluralModelLabel = 'Portofolio Klien';
     protected static ?int $navigationSort = 2;

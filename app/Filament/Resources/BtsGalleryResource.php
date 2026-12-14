@@ -18,7 +18,7 @@ class BtsGalleryResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-film';
 
-    protected static ?string $navigationGroup = 'Konten Website';
+    protected static ?string $navigationGroup = 'Konten & Etalase';
 
     protected static ?string $navigationLabel = 'Galeri BTS';
 
@@ -28,7 +28,7 @@ class BtsGalleryResource extends Resource
 
     protected static ?string $slug = 'galeri-bts';
 
-    protected static ?int $navigationSort = 62;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Form $form): Form
     {

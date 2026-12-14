@@ -19,9 +19,9 @@ class SiteSettingResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
-    protected static ?string $navigationGroup = 'Pengaturan';
+    protected static ?string $navigationGroup = 'Pengaturan Situs';
 
-    protected static ?string $navigationLabel = 'Pengaturan WhatsApp';
+    protected static ?string $navigationLabel = 'Konfigurasi Umum & WhatsApp';
 
     protected static ?string $modelLabel = 'Pengaturan Situs';
 
@@ -29,7 +29,7 @@ class SiteSettingResource extends Resource
 
     protected static ?string $slug = 'pengaturan-whatsapp';
 
-    protected static ?int $navigationSort = 99;
+    protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
     {

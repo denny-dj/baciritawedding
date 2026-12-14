@@ -18,19 +18,19 @@
     <link rel="shortcut icon" type="image/png" href="{{ asset('logo-bw.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('logo-bw.png') }}">
 
-    {{-- Google Fonts Gratis & Profesional: Playfair Display + Plus Jakarta Sans --}}
+    {{-- Google Fonts: Cormorant Garamond (Utama) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Gloock&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Cormorant Garamond"', 'Georgia', 'serif'],
                     },
                     colors: {
                         ink: '#000000',
@@ -43,10 +43,11 @@
     </script>
 
     @includeIf('partials.bacirita.head')
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
     <style>
-        body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-        .font-serif { font-family: 'Playfair Display', Georgia, serif; font-feature-settings: "liga" 1, "dlig" 1; }
+        body { font-family: 'Cormorant Garamond', Georgia, serif; -webkit-font-smoothing: antialiased; font-size: 17px; }
+        .font-serif { font-family: 'Cormorant Garamond', Georgia, serif; font-feature-settings: "liga" 1, "dlig" 1; }
         section[id], div[id] { scroll-margin-top: 88px; }
         [x-cloak] { display: none !important; }
 
@@ -72,32 +73,32 @@
             border-bottom: 1px solid rgba(0, 0, 0, .08);
         }
         #navbar.nav-on-dark {
-            background-color: #ffffff !important;
-            color: #000000 !important;
-            border-bottom-color: rgba(0, 0, 0, .1) !important;
+            background-color: transparent !important;
+            color: #ffffff !important;
+            border-bottom-color: transparent !important;
         }
         #navbar.nav-on-light {
-            background-color: #000000 !important;
-            color: #ffffff !important;
-            border-bottom-color: rgba(255, 255, 255, .12) !important;
+            background-color: rgba(255, 255, 255, .88) !important;
+            color: #000000 !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-bottom-color: rgba(0, 0, 0, .08) !important;
         }
-        #navbar.nav-on-light .nav-brand-logo {
-            filter: invert(1) brightness(2);
+        #navbar.nav-on-dark .nav-brand-logo {
+            filter: brightness(0) invert(1);
         }
         .nav-link { position: relative; }
         .nav-link::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 0; height: 1px; background: currentColor; transition: width .3s ease; }
         .nav-link:hover::after { width: 100%; }
 
         /* Eyebrow / label editorial */
-        .eyebrow { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; font-weight: 500; }
+        .eyebrow { font-size: 12px; letter-spacing: .26em; text-transform: uppercase; font-weight: 600; }
 
         /* Chip filter */
-        .chip { border: 1px solid #000; padding: .55rem 1.1rem; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; font-weight: 500; transition: all .25s ease; background: #fff; color: #000; }
+        .chip { border: 1px solid #000; padding: .55rem 1.15rem; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; transition: all .25s ease; background: #fff; color: #000; }
         .chip:hover { background: #F5F5F5; }
         .chip.is-active { background: #000; color: #fff; }
 
         /* Tombol */
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; padding: 1rem 1.75rem; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; font-weight: 600; transition: all .3s ease; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; padding: 1rem 1.75rem; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; transition: all .3s ease; }
         .btn-dark { background: #000; color: #fff; border: 1px solid #000; }
         .btn-dark:hover { background: #fff; color: #000; }
         .btn-outline { background: transparent; color: #000; border: 1px solid #000; }
@@ -109,7 +110,7 @@
         .btn[aria-disabled="true"] { opacity: .35; pointer-events: none; }
 
         /* Kalender */
-        .cal-day { position: relative; aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; transition: all .2s ease; }
+        .cal-day { position: relative; aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; transition: all .2s ease; }
         .cal-available { background: #fff; border: 1px solid #000; color: #000; }
         .cal-available:hover { background: #F5F5F5; }
         .cal-limited { background: #fff; border: 1px dashed #000; color: #000; }
@@ -120,7 +121,7 @@
         .cal-selected { background: #000 !important; color: #fff !important; border-color: #000 !important; }
 
         /* Form */
-        .field { width: 100%; background: transparent; border: 0; border-bottom: 1px solid #000; padding: .75rem 0; font-size: 15px; outline: none; border-radius: 0; }
+        .field { width: 100%; background: transparent; border: 0; border-bottom: 1px solid #000; padding: .75rem 0; font-size: 17px; outline: none; border-radius: 0; }
         .field:focus { border-bottom-width: 2px; }
         .field::placeholder { color: #a3a3a3; }
 
@@ -289,7 +290,7 @@
 <div id="bwPreloader" aria-label="Memuat halaman Bacirita Wedding">
     <div class="flex flex-col items-center justify-center text-center px-6">
         <img src="{{ asset('logo-bw.png') }}" alt="Bacirita Wedding" class="w-40 h-40 sm:w-48 sm:h-48 object-contain animate-pulse">
-        <span class="mt-4 eyebrow !text-[10px] text-neutral-500">Memuat Cerita...</span>
+        <span class="mt-4 eyebrow !text-[11px] text-neutral-500">Memuat Cerita...</span>
     </div>
 </div>
 
@@ -299,10 +300,10 @@
 <header id="navbar" class="fixed inset-x-0 top-0 z-50 nav-on-dark">
     <div class="max-w-7xl mx-auto px-6 lg:px-10 h-[88px] flex items-center justify-between">
         <a href="#beranda" class="flex items-center gap-3 shrink-0" aria-label="Bacirita Wedding — Beranda">
-            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="nav-brand-logo h-14 sm:h-16 w-auto object-contain transition duration-300">
+            <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="nav-brand-logo h-16 sm:h-[76px] w-auto object-contain transition duration-300">
         </a>
 
-        <nav class="hidden lg:flex items-center gap-7 text-[11px] tracking-[.22em] uppercase font-medium" aria-label="Navigasi utama">
+        <nav class="hidden lg:flex items-center gap-6 text-[12px] tracking-[.2em] uppercase font-bold whitespace-nowrap" aria-label="Navigasi utama">
             <a href="#tentang" class="nav-link" data-open-about>Tentang</a>
 
             {{-- Menu Cerita + Submenu Galeri Bacirita Wedding (BTS) --}}
@@ -313,10 +314,10 @@
                 </a>
                 <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 absolute left-0 top-full pt-1 w-64">
                     <div class="bg-white text-black border border-black shadow-xl py-2">
-                        <a href="#galeri" class="block px-5 py-3 text-[11px] tracking-[.2em] uppercase hover:bg-black hover:text-white transition">
+                        <a href="#galeri" class="block px-5 py-3 text-[12px] tracking-[.18em] uppercase hover:bg-black hover:text-white transition">
                             Cerita Pasangan
                         </a>
-                        <a href="#galeri-bts" class="block px-5 py-3 text-[11px] tracking-[.2em] uppercase hover:bg-black hover:text-white transition border-t border-neutral-200">
+                        <a href="#galeri-bts" class="block px-5 py-3 text-[12px] tracking-[.18em] uppercase hover:bg-black hover:text-white transition border-t border-neutral-200">
                             Galeri Bacirita Wedding
                         </a>
                     </div>
@@ -330,7 +331,7 @@
 
             @if ($waEnabled)
                 <a href="{{ $waLink }}" target="_blank" rel="noopener"
-                   class="inline-flex items-center gap-2 px-5 py-3 text-[11px] tracking-[.22em] uppercase border border-current hover:opacity-75 transition">
+                   class="inline-flex items-center gap-2 px-5 py-3 text-[12px] tracking-[.2em] uppercase border border-current hover:opacity-75 transition">
                     {!! $waIcon !!} Konsultasi
                 </a>
             @endif
@@ -371,7 +372,7 @@
 {{-- =====================================================================
      HERO FULLSCREEN (BACKGROUND GELAP -> NAVBAR PUTIH)
 ===================================================================== --}}
-<section id="beranda" data-surface="dark" class="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-black text-white pt-[88px]">
+<section id="beranda" data-surface="dark" class="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-black text-white">
     @includeIf('partials.bacirita.hero')
 
     @if (!view()->exists('partials.bacirita.hero'))
@@ -382,10 +383,10 @@
 
         <div class="relative z-10 h-full max-w-7xl mx-auto px-6 lg:px-10 flex flex-col items-center justify-center text-center">
             <p class="eyebrow text-white/80">Wedding Organizer &amp; Planner</p>
-            <h1 class="font-serif mt-6 text-[3.25rem] leading-[0.95] sm:text-7xl md:text-8xl lg:text-[8.5rem] font-normal tracking-tight">
+            <h1 class="font-serif mt-6 text-[3.5rem] leading-[0.95] sm:text-7xl md:text-8xl lg:text-[8.75rem] font-normal tracking-tight">
                 Bacirita <em class="italic font-normal">Wedding</em>
             </h1>
-            <p class="mt-8 text-base md:text-lg font-light tracking-wide text-white/85 max-w-xl">
+            <p class="mt-8 text-lg md:text-xl font-normal tracking-wide text-white/90 max-w-xl">
                 Setiap cinta punya cerita. Mari bacirita.
             </p>
             <div class="mt-12 flex flex-col sm:flex-row items-center gap-4">
@@ -408,7 +409,7 @@
                 <p class="eyebrow text-neutral-500">01 — Cerita Mereka</p>
                 <h2 class="font-serif text-5xl md:text-7xl leading-[1.02] mt-5">Galeri &amp; <em class="italic">Cerita</em> Mereka</h2>
             </div>
-            <p class="md:col-span-5 text-neutral-600 leading-relaxed font-light">
+            <p class="md:col-span-5 text-lg text-neutral-600 leading-relaxed font-normal">
                 Setiap pasangan datang dengan ceritanya sendiri. Inilah sebagian kisah yang pernah kami rangkai bersama mereka.
             </p>
         </div>
@@ -437,10 +438,10 @@
                             <p class="eyebrow text-neutral-500">{{ sprintf('%02d', $loop->iteration) }} &nbsp;/&nbsp; {{ $item['category'] }}</p>
                             <h3 class="font-serif text-4xl md:text-5xl leading-[1.05] mt-5">{{ $item['title'] }}</h3>
                             @if ($item['location'] || $item['date'])
-                                <p class="mt-4 text-sm tracking-wide text-neutral-500">{{ collect([$item['location'], $item['date']])->filter()->implode(' · ') }}</p>
+                                <p class="mt-4 text-base tracking-wide text-neutral-500">{{ collect([$item['location'], $item['date']])->filter()->implode(' · ') }}</p>
                             @endif
                             @if ($item['excerpt'])
-                                <p class="mt-6 text-neutral-700 leading-relaxed font-light">{{ $item['excerpt'] }}</p>
+                                <p class="mt-6 text-lg text-neutral-700 leading-relaxed font-normal">{{ $item['excerpt'] }}</p>
                             @endif
                             <button type="button" class="mt-8 inline-flex items-center gap-3 eyebrow border-b border-black pb-1 hover:gap-5 transition-all" data-open-story="{{ $item['index'] }}">
                                 Baca Cerita <span aria-hidden="true">→</span>
@@ -473,7 +474,7 @@
                 <p class="eyebrow text-neutral-500">02 — Vendor Rekanan</p>
                 <h2 class="font-serif text-5xl md:text-7xl leading-[1.02] mt-5">Dirangkai oleh <em class="italic">tangan-tangan</em> terbaik</h2>
             </div>
-            <p class="md:col-span-5 text-neutral-600 leading-relaxed font-light">
+            <p class="md:col-span-5 text-lg text-neutral-600 leading-relaxed font-normal">
                 Klik salah satu kategori di bawah untuk melihat direktori vendor terkurasi yang direkomendasikan oleh Bacirita Wedding.
             </p>
         </div>
@@ -490,16 +491,16 @@
                     <div class="w-full flex items-center justify-between gap-2">
                         <span class="eyebrow text-neutral-400 group-hover:text-white/60">{{ sprintf('%02d', $loop->iteration) }}</span>
                         @if ($partnerCount > 0)
-                            <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 border border-neutral-300 group-hover:border-white/40">
+                            <span class="text-[11px] uppercase tracking-widest px-2 py-0.5 border border-neutral-300 group-hover:border-white/40">
                                 {{ $partnerCount }} Partner
                             </span>
                         @endif
                     </div>
 
                     <div class="mt-6">
-                        <h3 class="font-serif text-xl md:text-2xl leading-tight">{{ $vCat['title'] }}</h3>
-                        <p class="mt-3 text-sm font-light text-neutral-500 group-hover:text-white/75 leading-relaxed">{{ $vCat['desc'] }}</p>
-                        <p class="mt-5 eyebrow !text-[10px] underline underline-offset-4 opacity-75 group-hover:opacity-100">
+                        <h3 class="font-serif text-2xl md:text-3xl leading-tight">{{ $vCat['title'] }}</h3>
+                        <p class="mt-3 text-base font-normal text-neutral-600 group-hover:text-white/80 leading-relaxed">{{ $vCat['desc'] }}</p>
+                        <p class="mt-5 eyebrow !text-[11px] underline underline-offset-4 opacity-75 group-hover:opacity-100">
                             Lihat Partner
                         </p>
                     </div>
@@ -519,16 +520,16 @@
                 <p class="eyebrow text-neutral-500">03 — Booking Tanggal</p>
                 <h2 class="font-serif text-5xl md:text-7xl leading-[1.02] mt-5">Ketersediaan <em class="italic">Tanggal</em></h2>
             </div>
-            <p class="md:col-span-5 text-neutral-600 leading-relaxed font-light">
+            <p class="md:col-span-5 text-lg text-neutral-600 leading-relaxed font-normal">
                 Setiap tanggal memiliki kuota maksimal <strong>2 acara per hari</strong>. Pilih tanggal impian Anda, amankan sementara dengan Soft-Hold, atau langsung konsultasikan via WhatsApp.
             </p>
         </div>
 
         @if (session('success'))
-            <div class="mt-12 bg-black text-white px-6 py-5 text-sm tracking-wide" role="status">{{ session('success') }}</div>
+            <div class="mt-12 bg-black text-white px-6 py-5 text-base tracking-wide" role="status">{{ session('success') }}</div>
         @endif
         @if ($errors->any())
-            <div class="mt-12 border border-black px-6 py-5 text-sm" role="alert">
+            <div class="mt-12 border border-black px-6 py-5 text-base" role="alert">
                 <p class="eyebrow mb-2">Mohon periksa kembali</p>
                 <ul class="list-disc pl-5 space-y-1 text-neutral-700">
                     @foreach ($errors->all() as $error)
@@ -543,19 +544,19 @@
             <div class="lg:col-span-7">
                 <div class="flex items-center justify-between border-b border-black pb-5">
                     <button type="button" id="calPrev" class="w-11 h-11 border border-black flex items-center justify-center hover:bg-black hover:text-white transition disabled:opacity-20 disabled:pointer-events-none" aria-label="Bulan sebelumnya">←</button>
-                    <h3 id="calMonth" class="font-serif text-2xl md:text-3xl capitalize" aria-live="polite"></h3>
+                    <h3 id="calMonth" class="font-serif text-3xl md:text-4xl capitalize" aria-live="polite"></h3>
                     <button type="button" id="calNext" class="w-11 h-11 border border-black flex items-center justify-center hover:bg-black hover:text-white transition disabled:opacity-20 disabled:pointer-events-none" aria-label="Bulan berikutnya">→</button>
                 </div>
 
-                <div class="grid grid-cols-7 gap-1.5 md:gap-2 mt-6 text-center eyebrow !text-[10px] text-neutral-500">
+                <div class="grid grid-cols-7 gap-1.5 md:gap-2 mt-6 text-center eyebrow !text-[11px] text-neutral-500">
                     <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
                 </div>
                 <div id="calGrid" class="grid grid-cols-7 gap-1.5 md:gap-2 mt-3" role="grid" aria-label="Kalender ketersediaan"></div>
 
-                <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-xs tracking-wide text-neutral-600">
+                <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm tracking-wide text-neutral-600">
                     <span class="flex items-center gap-3"><span class="w-5 h-5 border border-black bg-white"></span> Tersedia (2 Slot)</span>
                     <span class="flex items-center gap-3"><span class="w-5 h-5 border border-dashed border-black bg-white"></span> Tersisa 1 Slot</span>
-                    <span class="flex items-center gap-3"><span class="w-5 h-5 border border-neutral-200 bg-mist flex items-center justify-center text-[10px] text-neutral-400 line-through">00</span> Penuh (2/2 Terbooking)</span>
+                    <span class="flex items-center gap-3"><span class="w-5 h-5 border border-neutral-200 bg-mist flex items-center justify-center text-[11px] text-neutral-400 line-through">00</span> Penuh (2/2 Terbooking)</span>
                 </div>
             </div>
 
@@ -563,7 +564,7 @@
             <aside class="lg:col-span-5 bg-mist p-8 md:p-10">
                 <p class="eyebrow text-neutral-500">Tanggal Pilihan</p>
                 <p id="selDate" class="font-serif text-3xl mt-3 leading-tight">Belum dipilih</p>
-                <p id="selStatus" class="mt-2 text-sm text-neutral-500">Klik tanggal pada kalender untuk memilih.</p>
+                <p id="selStatus" class="mt-2 text-base text-neutral-600">Klik tanggal pada kalender untuk memilih.</p>
 
                 <form method="POST" action="{{ $inquiryAction }}" class="mt-10 space-y-6" id="softHoldForm" novalidate>
                     @csrf
@@ -609,7 +610,7 @@
                     </div>
 
                     <button type="submit" id="softHoldSubmit" class="btn btn-dark w-full" disabled>Ajukan Soft-Hold Tanggal</button>
-                    <p class="text-xs text-neutral-500 leading-relaxed">Soft-Hold berlaku 3x24 jam dan belum mengunci tanggal secara permanen. Tim Bacirita akan menghubungi Anda untuk konfirmasi.</p>
+                    <p class="text-sm text-neutral-500 leading-relaxed">Soft-Hold berlaku 3x24 jam dan belum mengunci tanggal secara permanen. Tim Bacirita akan menghubungi Anda untuk konfirmasi.</p>
                 </form>
 
                 @if ($waEnabled)
@@ -635,7 +636,7 @@
                 <p class="eyebrow text-neutral-500">04 — Ulasan Klien</p>
                 <h2 class="font-serif text-5xl md:text-7xl leading-[1.02] mt-5">Kata <em class="italic">Mereka</em> di Media Sosial</h2>
             </div>
-            <p class="md:col-span-5 text-neutral-600 leading-relaxed font-light">
+            <p class="md:col-span-5 text-lg text-neutral-600 leading-relaxed font-normal">
                 Cerita langsung dari para pasangan, tersimpan apa adanya dari Instagram, Bridestory, dan Google.
             </p>
         </div>
@@ -659,15 +660,15 @@
                             <div class="flex items-center justify-between gap-4">
                                 <span class="eyebrow text-neutral-500">{{ $review['platform_label'] }}</span>
                                 @if (! is_null($review['rating']) && $review['rating'] > 0)
-                                    <span class="text-sm tracking-[.2em]" aria-label="Rating {{ $review['rating'] }} dari 5">{{ str_repeat('★', $review['rating']) }}<span class="text-neutral-300">{{ str_repeat('★', 5 - $review['rating']) }}</span></span>
+                                    <span class="text-base tracking-[.2em]" aria-label="Rating {{ $review['rating'] }} dari 5">{{ str_repeat('★', $review['rating']) }}<span class="text-neutral-300">{{ str_repeat('★', 5 - $review['rating']) }}</span></span>
                                 @endif
                             </div>
                             @if ($review['excerpt'])
-                                <p class="font-serif italic text-lg leading-snug mt-5">“{{ $review['excerpt'] }}”</p>
+                                <p class="font-serif italic text-xl leading-snug mt-5">“{{ $review['excerpt'] }}”</p>
                             @endif
-                            <p class="mt-6 text-sm tracking-wide">— {{ $review['name'] }}@if ($review['date'])<span class="text-neutral-400">, {{ $review['date'] }}</span>@endif</p>
+                            <p class="mt-6 text-base tracking-wide">— {{ $review['name'] }}@if ($review['date'])<span class="text-neutral-400">, {{ $review['date'] }}</span>@endif</p>
                             @if ($review['url'])
-                                <a href="{{ $review['url'] }}" target="_blank" rel="noopener" class="mt-auto pt-6 eyebrow !text-[10px] underline underline-offset-4 hover:no-underline self-start">Lihat Ulasan Asli ↗</a>
+                                <a href="{{ $review['url'] }}" target="_blank" rel="noopener" class="mt-auto pt-6 eyebrow !text-[11px] underline underline-offset-4 hover:no-underline self-start">Lihat Ulasan Asli ↗</a>
                             @endif
                         </div>
                     </article>
@@ -694,11 +695,11 @@
             @foreach ($faqs as $faq)
                 <div class="faq-item border-b border-black">
                     <button type="button" class="faq-trigger w-full flex items-center justify-between gap-6 py-7 text-left" aria-expanded="false" aria-controls="faq-{{ $loop->index }}">
-                        <span class="font-serif text-xl md:text-2xl">{{ $faq['q'] }}</span>
+                        <span class="font-serif text-2xl md:text-3xl">{{ $faq['q'] }}</span>
                         <span class="faq-icon text-2xl font-light shrink-0" aria-hidden="true">+</span>
                     </button>
                     <div id="faq-{{ $loop->index }}" class="faq-panel" role="region">
-                        <p class="pb-8 pr-10 text-neutral-600 leading-relaxed font-light">{{ $faq['a'] }}</p>
+                        <p class="pb-8 pr-10 text-lg text-neutral-600 leading-relaxed font-normal">{{ $faq['a'] }}</p>
                     </div>
                 </div>
             @endforeach
@@ -713,7 +714,7 @@
     <div class="max-w-5xl mx-auto px-6 lg:px-10 text-center">
         <p class="eyebrow text-white/60">Mari Bacirita</p>
         <h2 class="font-serif text-5xl md:text-7xl lg:text-8xl leading-[1] mt-6">Setiap cinta <em class="italic">punya cerita.</em></h2>
-        <p class="mt-8 text-white/70 font-light max-w-xl mx-auto leading-relaxed">Ceritakan rencana Anda kepada kami, dan biarkan kami membantu merangkainya menjadi hari yang tak terlupakan.</p>
+        <p class="mt-8 text-lg text-white/75 font-normal max-w-xl mx-auto leading-relaxed">Ceritakan rencana Anda kepada kami, dan biarkan kami membantu merangkainya menjadi hari yang tak terlupakan.</p>
         <div class="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
             <a href="#kalender" class="btn btn-light">Cek Tanggal</a>
             @if ($waEnabled)
@@ -756,11 +757,11 @@
     <div class="max-w-7xl mx-auto px-6 lg:px-10 py-20 grid md:grid-cols-12 gap-12">
         <div class="md:col-span-5">
             <img src="{{ asset('logo.png') }}" alt="Bacirita Wedding" class="h-14 w-auto object-contain invert brightness-200">
-            <p class="mt-8 text-white/60 font-light leading-relaxed max-w-sm">Setiap cinta punya cerita. Mari bacirita.</p>
+            <p class="mt-8 text-lg text-white/65 font-normal leading-relaxed max-w-sm">Setiap cinta punya cerita. Mari bacirita.</p>
         </div>
         <div class="md:col-span-3">
             <p class="eyebrow text-white/50">Jelajahi</p>
-            <ul class="mt-6 space-y-3 text-sm font-light">
+            <ul class="mt-6 space-y-3 text-base font-normal">
                 <li><a href="#tentang" data-open-about class="hover:underline underline-offset-4">Tentang</a></li>
                 <li><a href="#galeri" class="hover:underline underline-offset-4">Cerita Pasangan</a></li>
                 <li><a href="#galeri-bts" class="hover:underline underline-offset-4">Galeri Bacirita Wedding</a></li>
@@ -772,7 +773,7 @@
         </div>
         <div class="md:col-span-4">
             <p class="eyebrow text-white/50">Hubungi Kami</p>
-            <ul class="mt-6 space-y-3 text-sm font-light">
+            <ul class="mt-6 space-y-3 text-base font-normal">
                 @if ($waEnabled)
                     <li><a href="{{ $waLink }}" target="_blank" rel="noopener" class="inline-flex items-center gap-3 hover:underline underline-offset-4">{!! $waIcon !!} Konsultasi WhatsApp (+{{ $waNumber }})</a></li>
                 @endif
@@ -784,7 +785,7 @@
         </div>
     </div>
     <div class="border-t border-white/10">
-        <div class="max-w-7xl mx-auto px-6 lg:px-10 py-6 flex flex-col sm:flex-row justify-between gap-2 text-xs text-white/40 tracking-wide">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 py-6 flex flex-col sm:flex-row justify-between gap-2 text-sm text-white/45 tracking-wide">
             <p>&copy; {{ date('Y') }} Bacirita Wedding. Seluruh hak cipta dilindungi.</p>
             <a href="#beranda" class="hover:text-white">Kembali ke atas ↑</a>
         </div>
@@ -799,7 +800,7 @@
         <div class="sticky top-0 z-10 bg-white border-b border-neutral-200 px-6 sm:px-10 py-5 flex items-center justify-between gap-4">
             <div>
                 <p class="eyebrow text-neutral-500">Vendor Rekanan Bacirita Wedding</p>
-                <h3 id="vendorModalTitle" class="font-serif text-2xl sm:text-4xl mt-1">Kategori Vendor</h3>
+                <h3 id="vendorModalTitle" class="font-serif text-3xl sm:text-4xl mt-1">Kategori Vendor</h3>
             </div>
             <button type="button" id="closeVendorModal" class="eyebrow px-4 py-2 border border-black hover:bg-black hover:text-white transition">
                 Tutup
@@ -834,7 +835,7 @@
                 <p class="eyebrow text-neutral-500">Tentang Kami</p>
                 <h2 id="aboutTitle" class="font-serif text-5xl md:text-7xl leading-[1.02] mt-5">Tentang <em class="italic">Bacirita</em> Wedding</h2>
             </div>
-            <div class="md:col-span-7 md:pt-12 space-y-6 text-neutral-700 font-light leading-relaxed text-lg">
+            <div class="md:col-span-7 md:pt-12 space-y-6 text-neutral-700 font-normal leading-relaxed text-xl">
                 <p><em class="font-serif not-italic text-black">“Bacirita”</em> berarti bercerita. Dari kata itulah kami percaya bahwa setiap pernikahan berawal dari sebuah cerita: tentang dua orang, dua keluarga, dan perjalanan yang membawa mereka sampai di hari bahagia.</p>
                 <p>Tugas kami adalah mendengarkan cerita itu dengan saksama, lalu menerjemahkannya menjadi rangkaian acara yang tertata, hangat, dan terasa seperti milik Anda sendiri.</p>
             </div>
@@ -845,7 +846,7 @@
                 <div class="border-r border-b border-neutral-200 p-8 md:p-10">
                     <span class="eyebrow text-neutral-400">{{ sprintf('%02d', $loop->iteration) }}</span>
                     <h3 class="font-serif text-3xl mt-6">{{ $pillar['title'] }}</h3>
-                    <p class="mt-4 text-neutral-600 font-light leading-relaxed">{{ $pillar['desc'] }}</p>
+                    <p class="mt-4 text-lg text-neutral-600 font-normal leading-relaxed">{{ $pillar['desc'] }}</p>
                 </div>
             @endforeach
         </div>
@@ -875,7 +876,7 @@
 
     <div class="max-w-6xl mx-auto px-6 lg:px-10 py-12 md:py-16">
         <h2 id="storyTitle" class="font-serif text-4xl md:text-6xl leading-[1.05]"></h2>
-        <p id="storyMeta" class="mt-4 text-sm tracking-wide text-neutral-500"></p>
+        <p id="storyMeta" class="mt-4 text-base tracking-wide text-neutral-500"></p>
 
         <figure id="storyCoverWrap" class="mt-10 bg-mist overflow-hidden">
             <img id="storyCover" src="" alt="" class="w-full max-h-[78vh] object-cover">
@@ -883,12 +884,12 @@
 
         <div class="grid md:grid-cols-12 gap-10 mt-12">
             <div class="md:col-span-7">
-                <p id="storyDesc" class="whitespace-pre-line text-neutral-700 font-light leading-relaxed text-lg"></p>
+                <p id="storyDesc" class="whitespace-pre-line text-neutral-700 font-normal leading-relaxed text-xl"></p>
             </div>
             <div class="md:col-span-5">
                 <div class="bg-mist p-8">
                     <p class="eyebrow text-neutral-500">Suka dengan konsep ini?</p>
-                    <p class="font-serif text-2xl mt-3 leading-snug">Kami bisa merangkai cerita serupa untuk hari bahagia Anda.</p>
+                    <p class="font-serif text-3xl mt-3 leading-snug">Kami bisa merangkai cerita serupa untuk hari bahagia Anda.</p>
                     @if ($waEnabled)
                         <a href="#" id="storyWa" target="_blank" rel="noopener" class="btn btn-dark w-full mt-6">{!! $waIcon !!} Konsultasi Konsep Serupa via WhatsApp</a>
                     @endif
@@ -915,7 +916,7 @@
        class="fixed bottom-5 right-5 md:bottom-8 md:right-8 z-[60] flex items-center gap-3 bg-black text-white border border-white/20 rounded-full shadow-[0_10px_30px_rgba(0,0,0,.25)] px-4 py-4 md:px-6 hover:bg-white hover:text-black hover:border-black transition-all duration-300"
        aria-label="{{ $waButtonText }}">
         <span class="[&>svg]:w-5 [&>svg]:h-5">{!! $waIcon !!}</span>
-        <span class="hidden md:inline text-[11px] tracking-[.22em] uppercase">{{ $waButtonText }}</span>
+        <span class="hidden md:inline text-[12px] tracking-[.2em] uppercase font-semibold">{{ $waButtonText }}</span>
     </a>
 @endif
 
@@ -1065,12 +1066,11 @@
         const list = VENDORS.filter(v => (v.category_key || '').toLowerCase() === categoryKey.toLowerCase());
         vendorModalBody.replaceChildren();
 
-        // Header Banner Etalase Endorsement
         const banner = document.createElement('div');
         banner.className = 'bg-mist border border-neutral-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
         banner.innerHTML = `
-            <p class="eyebrow !text-[10px] text-neutral-600">Curated &amp; Endorsed Vendor Directory</p>
-            <p class="text-xs text-neutral-500">Rekomendasi vendor terkurasi oleh Bacirita Wedding</p>
+            <p class="eyebrow !text-[11px] text-neutral-600">Curated &amp; Endorsed Vendor Directory</p>
+            <p class="text-sm text-neutral-500">Rekomendasi vendor terkurasi oleh Bacirita Wedding</p>
         `;
         vendorModalBody.appendChild(banner);
 
@@ -1078,9 +1078,9 @@
             const emptyWrap = document.createElement('div');
             emptyWrap.className = 'py-14 px-6 text-center border border-dashed border-neutral-300 space-y-3';
             emptyWrap.innerHTML = `
-                <p class="eyebrow !text-[10px] text-neutral-400">Official Partner Slot</p>
-                <p class="font-serif text-2xl sm:text-3xl">Etalase Partner ${displayTitle}</p>
-                <p class="text-sm text-neutral-600 max-w-md mx-auto font-light leading-relaxed">
+                <p class="eyebrow !text-[11px] text-neutral-400">Official Partner Slot</p>
+                <p class="font-serif text-3xl sm:text-4xl">Etalase Partner ${displayTitle}</p>
+                <p class="text-base text-neutral-600 max-w-md mx-auto font-normal leading-relaxed">
                     Daftar vendor terkurasi dan partner resmi untuk kategori ${displayTitle} akan segera ditampilkan di papan rekomendasi ini.
                 </p>
             `;
@@ -1112,18 +1112,18 @@
                 const titleBox = document.createElement('div');
 
                 const badge = document.createElement('span');
-                badge.className = 'inline-block bg-black text-white text-[9px] tracking-[.22em] uppercase px-2.5 py-1 mb-2.5';
+                badge.className = 'inline-block bg-black text-white text-[10px] tracking-[.22em] uppercase px-2.5 py-1 mb-2.5';
                 badge.textContent = 'Endorsed Partner';
                 titleBox.appendChild(badge);
 
                 const nameEl = document.createElement('h4');
-                nameEl.className = 'font-serif text-2xl sm:text-3xl leading-tight';
+                nameEl.className = 'font-serif text-3xl sm:text-4xl leading-tight';
                 nameEl.textContent = v.name;
                 titleBox.appendChild(nameEl);
 
                 if (v.description) {
                     const descEl = document.createElement('p');
-                    descEl.className = 'text-sm text-neutral-600 font-light mt-2 leading-relaxed max-w-2xl';
+                    descEl.className = 'text-base text-neutral-600 font-normal mt-2 leading-relaxed max-w-2xl';
                     descEl.textContent = v.description;
                     titleBox.appendChild(descEl);
                 }
@@ -1136,7 +1136,7 @@
                     igLink.href = v.instagram_url;
                     igLink.target = '_blank';
                     igLink.rel = 'noopener';
-                    igLink.className = 'eyebrow !text-[10px] px-4 py-3 border border-black hover:bg-black hover:text-white transition shrink-0 self-start';
+                    igLink.className = 'eyebrow !text-[11px] px-4 py-3 border border-black hover:bg-black hover:text-white transition shrink-0 self-start';
                     igLink.textContent = 'Kunjungi Profil Vendor';
                     header.appendChild(igLink);
                 }
@@ -1148,7 +1148,7 @@
                     galleryWrap.className = 'pt-4 border-t border-neutral-200 space-y-3';
 
                     const galleryLabel = document.createElement('p');
-                    galleryLabel.className = 'eyebrow !text-[10px] text-neutral-500';
+                    galleryLabel.className = 'eyebrow !text-[11px] text-neutral-500';
                     galleryLabel.textContent = `Portofolio & Hasil Karya (${v.photos.length} Foto)`;
                     galleryWrap.appendChild(galleryLabel);
 
@@ -1386,7 +1386,7 @@
             if (!isPast && info.status === 'limited') {
                 const badge = document.createElement('span');
                 badge.textContent = '1 slot';
-                badge.className = 'text-[9px] leading-none mt-0.5 opacity-70';
+                badge.className = 'text-[10px] leading-none mt-0.5 opacity-70';
                 btn.appendChild(badge);
             }
 

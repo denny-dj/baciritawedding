@@ -115,6 +115,10 @@
             </div>
         </div>
     @endif
+@if ($bwSlideCount > 1)
+<button type="button" @click="prev()" class="absolute left-3 top-1/2 z-[5] grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/60 bg-black/30 text-white backdrop-blur-sm transition hover:bg-white hover:text-neutral-900 sm:left-6 sm:h-14 sm:w-14" aria-label="Foto sebelumnya"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg></button>
+<button type="button" @click="next()" class="absolute right-3 top-1/2 z-[5] grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/60 bg-black/30 text-white backdrop-blur-sm transition hover:bg-white hover:text-neutral-900 sm:right-6 sm:h-14 sm:w-14" aria-label="Foto berikutnya"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></button>
+@endif
 </section>
 
 @once
