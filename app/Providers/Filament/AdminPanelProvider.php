@@ -37,7 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Bacirita Wedding · Admin')
             ->brandLogo(asset('logo.png'))
             ->brandLogoHeight('2.75rem')
-            ->favicon(asset('logo-bw.png'))
+            ->favicon(asset('favicon-tile.png'))
             ->darkMode(false)
             // Palet monokrom: primary = ink #000000, gray = netral (tanpa rona hangat/dingin)
             ->colors([

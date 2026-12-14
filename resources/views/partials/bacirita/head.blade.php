@@ -14,8 +14,8 @@
 --}}
 @php($bwConsultUrl = \App\Support\Bacirita::consultUrl())
 
-<link rel="icon" type="image/png" href="{{ asset('logo-bw.png') }}">
-<link rel="apple-touch-icon" href="{{ asset('logo-bw.png') }}">
+<link rel="icon" type="image/png" sizes="96x96" href="{{ asset('favicon-putih.png') }}" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/png" sizes="96x96" href="{{ asset('favicon-tile.png') }}" media="(prefers-color-scheme: light)">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon-bw.png') }}">
 <meta name="theme-color" content="#111111">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">

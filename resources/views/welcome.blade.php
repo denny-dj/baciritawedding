@@ -14,9 +14,9 @@
     <meta name="theme-color" content="#000000">
 
     {{-- Favicon Multi-Ukuran (Logo BW) --}}
-    <link id="dynamicFavicon" rel="icon" type="image/png" sizes="192x192" href="{{ asset('logo-bw.png') }}">
-    <link rel="shortcut icon" type="image/png" href="{{ asset('logo-bw.png') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('logo-bw.png') }}">
+    <link rel="icon" type="image/png" sizes="96x96" href="{{ asset('favicon-putih.png') }}" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" sizes="96x96" href="{{ asset('favicon-tile.png') }}" media="(prefers-color-scheme: light)">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon-bw.png') }}">
 
     {{-- Google Fonts: Cormorant Garamond (Utama) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">

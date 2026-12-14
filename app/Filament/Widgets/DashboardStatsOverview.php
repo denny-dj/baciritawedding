@@ -56,7 +56,7 @@ class DashboardStatsOverview extends BaseWidget
 
         return Stat::make('Permintaan Baru & Soft-Hold', $new + $holds)
             ->description($urgent > 0
-                ? "⚠ {$urgent} soft-hold habis < 24 jam — segera follow-up"
+                ? "{$urgent} soft-hold habis < 24 jam — segera follow-up"
                 : "{$new} baru · {$holds} soft-hold aktif")
             ->descriptionIcon($urgent > 0 ? 'heroicon-m-exclamation-triangle' : 'heroicon-m-inbox-arrow-down')
             ->color($urgent > 0 ? 'danger' : 'primary');
